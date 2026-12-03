@@ -27,6 +27,11 @@ export interface NewAppReport {
 interface OnlineState {
   configured: boolean
   session: Session | null
+  /** False until the saved login (if any) has been read, so the welcome screen doesn't flash. */
+  sessionChecked: boolean
+  /** The player chose "Continue as guest" on the welcome screen. Remembered until they log out. */
+  guest: boolean
+  continueAsGuest(): void
   profile: Profile | null
   isOwner: boolean
   /** The owner's public profile, shown as the mod author. */
@@ -34,6 +39,8 @@ interface OnlineState {
   mods: Record<string, OnlineMod>
   loginPending: boolean
   login(): Promise<void>
+  /** Stops waiting for the browser login (the player closed it or changed their mind). */
+  cancelLogin(): void
   logout(): Promise<void>
   submitReport(r: NewReport): Promise<void>
   myReports(): Promise<Report[]>
@@ -56,6 +63,8 @@ interface OnlineState {
 const OnlineCtx = createContext<OnlineState | null>(null)
 export const useOnline = (): OnlineState => useContext(OnlineCtx)!
 
+const GUEST_KEY = 'moddeck.guest'
+
 const fail = (error: { message: string } | null): void => {
   if (error) throw new Error(error.message)
 }
@@ -63,6 +72,8 @@ const fail = (error: { message: string } | null): void => {
 export function OnlineProvider({ children }: { children: ReactNode }): React.JSX.Element {
   const toast = useToast()
   const [session, setSession] = useState<Session | null>(null)
+  const [sessionChecked, setSessionChecked] = useState(!supabase)
+  const [guest, setGuest] = useState(() => localStorage.getItem(GUEST_KEY) === '1')
   const [profile, setProfile] = useState<Profile | null>(null)
   const [author, setAuthor] = useState<AuthorProfile | null>(null)
   const [mods, setMods] = useState<Record<string, OnlineMod>>({})
@@ -77,7 +88,10 @@ export function OnlineProvider({ children }: { children: ReactNode }): React.JSX
   // Session
   useEffect(() => {
     if (!supabase) return
-    void supabase.auth.getSession().then(({ data }) => setSession(data.session))
+    void supabase.auth
+      .getSession()
+      .then(({ data }) => setSession(data.session))
+      .finally(() => setSessionChecked(true))
     const { data } = supabase.auth.onAuthStateChange((_event, s) => setSession(s))
     return () => data.subscription.unsubscribe()
   }, [])
@@ -217,8 +231,19 @@ export function OnlineProvider({ children }: { children: ReactNode }): React.JSX
     await window.moddeck.openExternal(data.url)
   }, [])
 
+  const cancelLogin = useCallback(() => setLoginPending(false), [])
+
+  const continueAsGuest = useCallback(() => {
+    localStorage.setItem(GUEST_KEY, '1')
+    setGuest(true)
+    setLoginPending(false)
+  }, [])
+
   const logout = useCallback(async () => {
     await supabase?.auth.signOut()
+    // Back to the welcome screen, where the player picks Discord or guest again.
+    localStorage.removeItem(GUEST_KEY)
+    setGuest(false)
   }, [])
 
   const submitReport = useCallback(async (r: NewReport) => {
@@ -302,12 +327,16 @@ export function OnlineProvider({ children }: { children: ReactNode }): React.JSX
     () => ({
       configured: onlineConfigured,
       session,
+      sessionChecked,
+      guest,
+      continueAsGuest,
       profile,
       isOwner,
       author,
       mods,
       loginPending,
       login,
+      cancelLogin,
       logout,
       submitReport,
       myReports,
@@ -325,6 +354,10 @@ export function OnlineProvider({ children }: { children: ReactNode }): React.JSX
     }),
     [
       session,
+      sessionChecked,
+      guest,
+      continueAsGuest,
+      cancelLogin,
       profile,
       isOwner,
       author,

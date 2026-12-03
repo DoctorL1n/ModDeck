@@ -16,22 +16,22 @@ For a longer description of the app, see [docs/HOW-IT-WORKS.md](docs/HOW-IT-WORK
 - **The mod DLL and `injector.exe` make no network connections.** The app only talks to the services listed under [Network](#network).
 - **Nothing starts with Windows.** There are no services, scheduled tasks, Run registry keys or browser extensions. Uninstalling from Windows Settings removes it.
 
-## Release v0.2.0
-The release is on GitHub: <https://github.com/DoctorL1n/ModDeck/releases/tag/v0.2.0>. It was built from the commit tagged `v0.2.0`.
+## Release v0.2.1
+The release is on GitHub: <https://github.com/DoctorL1n/ModDeck/releases/tag/v0.2.1>. It was built from the commit tagged `v0.2.1`.
 
 | File | What it is | SHA-256 | VirusTotal |
 |---|---|---|---|
-| `ModDeck-Setup-0.2.0.exe` | Installer (NSIS, built by electron-builder, not code-signed) | `57f7a41498d538ec6583a772818cb58521130ef722e427b7d1a23e3cc0009c65` | [report](https://www.virustotal.com/gui/file/57f7a41498d538ec6583a772818cb58521130ef722e427b7d1a23e3cc0009c65) |
-| `injector.exe` | The DLL injector. The installer puts it in `resources\bin\` | `129434f4eb29b92e87c27054a82040452fd849e80d2897a85041d7e5290b4cfc` | [report](https://www.virustotal.com/gui/file/129434f4eb29b92e87c27054a82040452fd849e80d2897a85041d7e5290b4cfc) |
-| `InHeatMod.dll` | The IN HEAT: Lustful Nights mod. The installer puts it in `resources\mods\in-heat\bin\` | `13bc60cafdef7d9a284bc3288f9a2c8dc2c6a29270bd039f856c4ac369745342` | [report](https://www.virustotal.com/gui/file/13bc60cafdef7d9a284bc3288f9a2c8dc2c6a29270bd039f856c4ac369745342) |
-| `ModDeck.exe` | Electron's app executable, installed to `%LOCALAPPDATA%\Programs\ModDeck\` | `e58e10e9764ed2e06272350d79e8861abbbf4a260905cc6a76cd2e1fae3d606e` | [report](https://www.virustotal.com/gui/file/e58e10e9764ed2e06272350d79e8861abbbf4a260905cc6a76cd2e1fae3d606e) |
+| `ModDeck-Setup-0.2.1.exe` | Installer (NSIS, built by electron-builder, not code-signed) | `4f94af059bc6eeeac95bcf44fb80798f3e77127500e77b360cbc27520cbb0d80` | [report](https://www.virustotal.com/gui/file/4f94af059bc6eeeac95bcf44fb80798f3e77127500e77b360cbc27520cbb0d80) |
+| `injector.exe` | The DLL injector. The installer puts it in `resources\bin\` | `ae8eae2b7b5b3b10b6df7068463cbad32e812e733424943e2052fda4256d8807` | [report](https://www.virustotal.com/gui/file/ae8eae2b7b5b3b10b6df7068463cbad32e812e733424943e2052fda4256d8807) |
+| `InHeatMod.dll` | The IN HEAT: Lustful Nights mod. The installer puts it in `resources\mods\in-heat\bin\` | `d2ed311285dfeb480a3ff551a9a831ec4e20f0a01bd3b395e1e4e39c971a019d` | [report](https://www.virustotal.com/gui/file/d2ed311285dfeb480a3ff551a9a831ec4e20f0a01bd3b395e1e4e39c971a019d) |
+| `ModDeck.exe` | Electron's app executable, installed to `%LOCALAPPDATA%\Programs\ModDeck\` | `0202de9aa4f7248ac4f99745c7e45e7028a3fe3185fba519792173abbe746082` | [report](https://www.virustotal.com/gui/file/0202de9aa4f7248ac4f99745c7e45e7028a3fe3185fba519792173abbe746082) |
 
 `injector.exe` and `InHeatMod.dll` are also attached to the release as separate files. Scanners see them directly that way, instead of inside the installer's compressed archive. `SHA256SUMS.txt` on the release holds the same hashes.
 
 To check a file, run this in PowerShell and compare the hash with the table:
 
 ```powershell
-Get-FileHash .\ModDeck-Setup-0.2.0.exe -Algorithm SHA256
+Get-FileHash .\ModDeck-Setup-0.2.1.exe -Algorithm SHA256
 ```
 
 You can also look inside the installer without running it. Open it in 7-Zip, then open `$PLUGINSDIR\app-64.7z`; the program files are in that archive. To read the app's JavaScript, unpack `resources\app.asar`:
@@ -44,6 +44,18 @@ npx @electron/asar extract app.asar app-src
 - **`injector.exe`**: a generic heuristic detection is possible, such as `HackTool`, `Injector`, `RiskTool` or `Generic`/`ML`. It comes from the API pattern below, not from a known malware signature.
 - **The installer**: some scanners flag unsigned NSIS installers, or report the detection of `injector.exe` inside them.
 - **`InHeatMod.dll`**: it hooks Direct3D `Present` with MinHook to draw its menu, as overlays do. Heuristic scanners sometimes flag hooking libraries.
+
+### Changes since v0.2.0
+- The app now opens on a welcome screen where the player signs in with Discord or continues as a guest ([`src/renderer/src/components/Welcome.tsx`](src/renderer/src/components/Welcome.tsx)).
+- The native code (`native/`) didn't change. `injector.exe` and `InHeatMod.dll` were rebuilt from the same source. Their hashes still changed, because MSVC writes timestamps into its output.
+
+### Older releases
+| Release | File | SHA-256 |
+|---|---|---|
+| [v0.2.0](https://github.com/DoctorL1n/ModDeck/releases/tag/v0.2.0) | `ModDeck-Setup-0.2.0.exe` | `57f7a41498d538ec6583a772818cb58521130ef722e427b7d1a23e3cc0009c65` |
+| v0.2.0 | `injector.exe` | `129434f4eb29b92e87c27054a82040452fd849e80d2897a85041d7e5290b4cfc` |
+| v0.2.0 | `InHeatMod.dll` | `13bc60cafdef7d9a284bc3288f9a2c8dc2c6a29270bd039f856c4ac369745342` |
+| v0.2.0 | `ModDeck.exe` | `e58e10e9764ed2e06272350d79e8861abbbf4a260905cc6a76cd2e1fae3d606e` |
 
 ## Where to read the code
 
@@ -95,7 +107,7 @@ Requirements:
 ```powershell
 git clone https://github.com/DoctorL1n/ModDeck
 cd ModDeck
-git checkout v0.2.0
+git checkout v0.2.1
 npm ci
 npm run dist
 ```

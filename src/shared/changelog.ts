@@ -11,6 +11,16 @@ export interface AppChangelogEntry {
 
 export const APP_CHANGELOG: AppChangelogEntry[] = [
   {
+    version: '0.2.1',
+    date: '2026-12-03',
+    headline: 'Sign in with Discord or continue as a guest.',
+    notes: [
+      'When ModDeck opens, you now choose: sign in with Discord, or continue as a guest.',
+      'Guests can browse their games, see mod requests and load mods. Reporting problems, requesting mods and voting still need Discord. You can sign in any time from the top bar.',
+      'ModDeck remembers your choice. Log out to see the choice again.'
+    ]
+  },
+  {
     version: '0.2.0',
     date: '2026-12-03',
     headline: 'Auto-updates, graphics checks and a new IN HEAT menu.',

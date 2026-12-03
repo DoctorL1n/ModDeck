@@ -1,13 +1,14 @@
 import { useEffect, useState } from 'react'
 import { AnimatePresence, motion } from 'motion/react'
 import { ToastProvider } from './state/toast'
-import { OnlineProvider } from './state/online'
+import { OnlineProvider, useOnline } from './state/online'
 import { RequestsProvider } from './state/requests'
 import { LibraryProvider, useLibrary } from './state/library'
 import { LoaderProvider } from './state/loader'
 import { NavProvider, useNav } from './state/nav'
 import { Splash } from './components/Splash'
 import { WhatsNew } from './components/WhatsNew'
+import { Welcome } from './components/Welcome'
 import { updateBusy, useUpdateState } from './state/update'
 import { useToast } from './state/toast'
 import { TitleBar } from './components/TitleBar'
@@ -56,6 +57,7 @@ function Shell({ updateError }: { updateError?: string }): React.JSX.Element {
 
 function Root(): React.JSX.Element {
   const lib = useLibrary()
+  const online = useOnline()
   const update = useUpdateState()
   // The splash waits for the launch-time update only; later updates go through the top bar.
   const [launchUpdateDone, setLaunchUpdateDone] = useState(false)
@@ -67,7 +69,10 @@ function Root(): React.JSX.Element {
     const t = setTimeout(() => setMinElapsed(true), MIN_SPLASH_MS)
     return () => clearTimeout(t)
   }, [])
-  const showSplash = !lib.firstLoadDone || !minElapsed || (!lib.scan && !!lib.error) || (!launchUpdateDone && updateBusy(update))
+  const showSplash =
+    !lib.firstLoadDone || !minElapsed || (!lib.scan && !!lib.error) || (!launchUpdateDone && updateBusy(update)) || !online.sessionChecked
+  // Ask "Discord or guest?" until the player signs in or picks guest. Skipped when online features aren't set up.
+  const showWelcome = online.configured && !online.session && !online.guest
   // A failed download is worth telling the user about; a failed check (e.g. offline) isn't.
   const updateError = update.phase === 'error' && update.version ? update.message : undefined
 
@@ -82,6 +87,8 @@ function Root(): React.JSX.Element {
           update={update}
           onSkipUpdate={() => void window.moddeck.update.skip()}
         />
+      ) : showWelcome ? (
+        <Welcome key="welcome" />
       ) : (
         <Shell key="shell" updateError={updateError} />
       )}

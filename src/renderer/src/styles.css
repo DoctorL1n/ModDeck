@@ -2582,6 +2582,136 @@ img {
   color: var(--text-0);
 }
 
+/* Welcome screen: sign in with Discord or continue as guest */
+.welcome h1 {
+  margin: 4px 0 0;
+  font-size: 34px;
+}
+.welcome-sub {
+  position: relative;
+  margin: 0 0 14px;
+  color: var(--text-2);
+  font-size: 14px;
+}
+.welcome-options {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 10px;
+  width: 440px;
+}
+.welcome-option {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 14px 16px;
+  border-radius: 14px;
+  border: 1px solid var(--line-2);
+  background: rgba(22, 27, 37, 0.72);
+  backdrop-filter: blur(14px);
+  text-align: left;
+  cursor: pointer;
+  transition:
+    border-color 0.2s,
+    background 0.2s,
+    transform 0.15s,
+    box-shadow 0.2s;
+}
+.welcome-option:hover:not(:disabled) {
+  transform: translateY(-1px);
+  background: rgba(29, 35, 48, 0.85);
+}
+.welcome-option:active:not(:disabled) {
+  transform: scale(0.985);
+}
+.welcome-option:disabled {
+  cursor: default;
+}
+.welcome-option.discord {
+  border-color: rgba(88, 101, 242, 0.55);
+  box-shadow: 0 10px 30px rgba(88, 101, 242, 0.18);
+}
+.welcome-option.discord:hover:not(:disabled) {
+  border-color: rgba(88, 101, 242, 0.9);
+  box-shadow: 0 12px 34px rgba(88, 101, 242, 0.3);
+}
+.welcome-option.guest:hover {
+  border-color: rgba(167, 139, 250, 0.55);
+}
+.welcome-option-icon {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  border-radius: 12px;
+  color: #fff;
+}
+.welcome-option.discord .welcome-option-icon {
+  background: var(--discord);
+}
+.welcome-option.guest .welcome-option-icon {
+  background: rgba(255, 255, 255, 0.07);
+  color: var(--text-1);
+}
+.welcome-option-text {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  min-width: 0;
+}
+.welcome-option-text b {
+  font-size: 15px;
+  font-weight: 650;
+  color: var(--text-0);
+}
+.welcome-option-text small {
+  font-size: 12.5px;
+  line-height: 1.4;
+  color: var(--text-2);
+}
+.welcome-option-arrow {
+  flex: none;
+  color: var(--text-3);
+  transition:
+    transform 0.2s,
+    color 0.2s;
+}
+.welcome-option:hover .welcome-option-arrow {
+  transform: translateX(3px);
+  color: var(--text-1);
+}
+.welcome-cancel {
+  align-self: center;
+  padding: 2px 8px;
+  color: var(--text-2);
+  font-size: 12px;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  cursor: pointer;
+}
+.welcome-cancel:hover {
+  color: var(--text-0);
+}
+.welcome-or {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  color: var(--text-3);
+  font-size: 11px;
+  letter-spacing: 1.5px;
+  text-transform: uppercase;
+}
+.welcome-or::before,
+.welcome-or::after {
+  content: '';
+  flex: 1;
+  height: 1px;
+  background: var(--line-2);
+}
+
 /* "What's new" popup */
 .wn-icon {
   width: 34px;
