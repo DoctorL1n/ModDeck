@@ -1,1 +1,104 @@
 # ModDeck
+
+A Steam-style mod loader for Windows. ModDeck finds the games installed on your PC, shows which ones have a mod, and loads the mod into the game with one click.
+
+**[Download the latest release](https://github.com/DoctorL1n/ModDeck/releases/latest)** · [Is it safe?](VERIFY.md) · [How it works](docs/HOW-IT-WORKS.md)
+
+## Features
+- **Library**: Steam-like shelves and grid with real artwork (from Steam's local cache, with a CDN fallback). Steam, Epic, GOG and loose game folders on every drive are found.
+- **Supported / Unsupported tabs** with search. Click a game to open its page.
+- **Game page**:
+  - a Load button with live step-by-step progress;
+  - the mod's features, grouped by game mode;
+  - developer, publisher and Steam store link;
+  - the mod author;
+  - the game build the mod was made for, compared with your installed build;
+  - the graphics API the mod needs.
+- **Mod status**: the mod author marks each mod Working, Testing or Broken. Players see the change live. Mods in Testing or Broken can't be loaded until they're fixed.
+- **Accounts**: optional Discord login, bug reports per game build, and mod requests.
+- **Auto-update**: ModDeck checks GitHub Releases on launch and every 30 minutes. A "What's new" popup shows each version's changes.
+- **Safety**: games with anti-cheat (VAC, EasyAntiCheat, BattlEye and others) are detected and never injected into. ModDeck is for single-player games only.
+
+## Mods
+
+| Game | Mod | Version | Graphics |
+|---|---|---|---|
+| [IN HEAT: Lustful Nights](https://store.steampowered.com/app/1962890/) | IN HEAT Mod Menu: in-game menu (press **INSERT**) with features for Security Office, Nightclub, Arcade and Dating Sim, plus progress and gallery unlocks | 0.3.0 | DirectX 11 / 12 |
+
+## Install
+1. Download `ModDeck-Setup-<version>.exe` from [Releases](https://github.com/DoctorL1n/ModDeck/releases/latest).
+2. Run it. The installer isn't code-signed yet, so Windows SmartScreen may say "Windows protected your PC". Click **More info → Run anyway**.
+3. Open ModDeck, pick a supported game and click **Load**. ModDeck starts the game if it isn't running, then loads the mod.
+
+ModDeck updates itself. You don't need to download new versions by hand.
+
+## Safety and antivirus
+The full source of the app, the injector and every mod is in this repository. Nothing is obfuscated or packed.
+
+`injector.exe` uses the standard Windows DLL injection method, so some antivirus products flag it with a generic "injector" or "hacktool" detection. [VERIFY.md](VERIFY.md) explains how to check a release, lists its SHA-256 hashes and VirusTotal reports, and shows where to read each part of the code.
+
+## Build from source
+Requirements:
+- Windows 10/11 x64
+- Node.js 22+
+- Visual Studio 2022 Build Tools with **Desktop development with C++**
+
+```powershell
+npm install
+npm run build:native    # resources/bin/injector.exe
+npm run build:inheat    # mods/in-heat/bin/InHeatMod.dll
+npm run dev             # ModDeck with hot reload
+npm run dist            # installer in dist/
+```
+
+Login, mod status and reports need a Supabase project. Copy `.env.example` to `.env` and follow [docs/ONLINE-SETUP.md](docs/ONLINE-SETUP.md). The loader works without it.
+
+Other scripts:
+- `npm run typecheck`
+- `npm run build`
+- `npm run icons` rebuilds `build/icon.ico` and `build/icon.png` from `resources/brand/dragon.svg`.
+
+## Project layout
+
+```
+src/main/              Electron main process
+  scanner/             drive scan, Steam (libraryfolders.vdf + appmanifests), Epic, GOG, engine + anti-cheat detection
+  injector.ts          starts the game and runs injector.exe
+  updater.ts           update check, download and SHA-512 check
+  mods.ts              reads mods/<id>/mod.json
+  media.ts             moddeck-media:// protocol for game artwork
+  metadata.ts          developer, publisher and release date from the Steam store API (cached)
+  auth.ts              local callback for Discord login
+src/preload/           the window.moddeck bridge
+src/renderer/          React UI
+src/shared/            types, constants and changelog shared by all three
+native/injector/       injector.exe (C++, LoadLibraryW injection)
+native/in-heat/        InHeatMod.dll (C++, Dear ImGui menu + IL2CPP)
+native/third_party/    Dear ImGui 1.93.1 and MinHook 1.3.4
+mods/<id>/mod.json     one folder per mod; the built DLL goes in mods/<id>/bin/
+supabase/schema.sql    database tables, row-level security rules and realtime
+docs/                  how it works, online setup, releasing
+```
+
+## Adding a mod
+1. Create `mods/<id>/mod.json` (copy `mods/in-heat/mod.json`). It holds:
+   - the Steam app id;
+   - the game's process name;
+   - the DLL file name;
+   - the game build it supports;
+   - the feature tabs.
+2. Put the built DLL in `mods/<id>/bin/`.
+3. Restart ModDeck, or click rescan. The game moves to **Supported**.
+4. In the owner panel, publish the mod's status so players see it.
+
+A feature's `status` can be `planned`, `beta` or `ready`. Anything other than `ready` shows a small label.
+
+## Releasing
+See [docs/RELEASING.md](docs/RELEASING.md).
+
+## Third-party code
+- [Dear ImGui](https://github.com/ocornut/imgui) 1.93.1, MIT license: `native/third_party/imgui-1.93.1/LICENSE.txt`
+- [MinHook](https://github.com/TsudaKageyu/minhook) 1.3.4, BSD 2-Clause license: `native/third_party/minhook-1.3.4/LICENSE.txt`
+- The app is built with Electron, React and the npm packages listed in `package.json`.
+
+ModDeck isn't affiliated with Valve, Steam or any game's developer or publisher.

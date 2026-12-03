@@ -1,0 +1,78 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+  <defs>
+    <radialGradient id="tileBg" cx=".5" cy=".4" r=".72">
+      <stop offset="0" stop-color="#5b21b6" />
+      <stop offset=".55" stop-color="#2a1056" />
+      <stop offset="1" stop-color="#120822" />
+    </radialGradient>
+  </defs>
+  <rect width="512" height="512" rx="112" fill="url(#tileBg)" />
+  <rect x="2" y="2" width="508" height="508" rx="110" fill="none" stroke="#fff" stroke-opacity=".1" stroke-width="4" />
+  <svg x="30" y="26" width="452" height="464" viewBox="44 40 424 440" preserveAspectRatio="xMidYMid meet">
+  <!-- ModDeck dragon mark. Source of truth for the in-app logo and the app icons (npm run icons). -->
+  <defs>
+    <linearGradient id="horn" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#f5f3ff" />
+      <stop offset=".5" stop-color="#c4b5fd" />
+      <stop offset="1" stop-color="#7c3aed" />
+    </linearGradient>
+    <linearGradient id="hornBack" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#ddd6fe" />
+      <stop offset="1" stop-color="#5b21b6" />
+    </linearGradient>
+    <linearGradient id="head" gradientUnits="userSpaceOnUse" x1="0" y1="140" x2="0" y2="456">
+      <stop offset="0" stop-color="#b9a4ff" />
+      <stop offset=".45" stop-color="#7c3aed" />
+      <stop offset="1" stop-color="#3b0f7a" />
+    </linearGradient>
+    <linearGradient id="fin" x1="1" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#7c3aed" />
+      <stop offset="1" stop-color="#2e1065" />
+    </linearGradient>
+    <radialGradient id="eye" cx=".5" cy=".5" r=".7">
+      <stop offset="0" stop-color="#ffffff" />
+      <stop offset=".45" stop-color="#fbe7ff" />
+      <stop offset="1" stop-color="#e879f9" />
+    </radialGradient>
+    <filter id="glow" x="-60%" y="-60%" width="220%" height="220%">
+      <feGaussianBlur stdDeviation="7" result="b" />
+      <feMerge>
+        <feMergeNode in="b" />
+        <feMergeNode in="SourceGraphic" />
+      </feMerge>
+    </filter>
+    <g id="behind">
+      <path class="detail" d="M186 214C150 196 108 186 58 186C98 206 136 232 176 252Z" fill="url(#hornBack)" />
+      <path d="M230 166C196 124 150 88 88 56C128 104 156 152 180 200Z" fill="url(#horn)" />
+      <path class="detail" d="M182 262L104 288L170 296L120 336L196 318Z" fill="url(#fin)" />
+    </g>
+    <g id="facets">
+      <path d="M256 140L222 158L204 200L256 232Z" fill="#fff" opacity=".16" />
+      <path d="M186 186L174 214L246 244L256 236L256 232L204 200Z" fill="#fff" opacity=".22" />
+      <path d="M174 214L178 250L240 268L246 244Z" fill="#12052a" opacity=".55" />
+      <path d="M178 250L180 268L194 310L232 300L240 268Z" fill="#12052a" opacity=".14" />
+      <path d="M240 268L232 300L256 312L256 256Z" fill="#fff" opacity=".1" />
+      <path d="M194 310L206 352L256 344L256 312L232 300Z" fill="#12052a" opacity=".18" />
+      <path d="M206 352L208 392L204 418L256 406L256 344Z" fill="#fff" opacity=".07" />
+      <path d="M256 160L248 172L256 184L264 172Z" fill="#fff" opacity=".45" />
+      <path d="M256 194L250 203L256 212L262 203Z" fill="#fff" opacity=".3" />
+    </g>
+    <g id="front">
+      <path class="dragon-eye" d="M240 262Q216 238 186 234Q204 258 240 262Z" fill="url(#eye)" filter="url(#glow)" />
+      <path d="M240 412Q226 414 220 428Q232 422 246 422Z" fill="#14062b" />
+      <path d="M212 430L222 474L232 438Z" fill="#f5f3ff" stroke="#140829" stroke-width="4" stroke-linejoin="round" />
+    </g>
+  </defs>
+
+  <g stroke="#140829" stroke-width="5" stroke-linejoin="round">
+    <path d="M244 150L256 108L268 150Z" fill="url(#horn)" />
+    <use href="#behind" />
+    <use href="#behind" transform="matrix(-1 0 0 1 512 0)" />
+    <path d="M256 140L290 158L326 186L342 226L332 268L318 310L306 352L304 392L308 418L296 440L274 450L256 452L238 450L216 440L204 418L208 392L206 352L194 310L180 268L170 226L186 186L222 158Z" fill="url(#head)" />
+  </g>
+  <use href="#facets" />
+  <use href="#facets" transform="matrix(-1 0 0 1 512 0)" />
+  <use href="#front" />
+  <use href="#front" transform="matrix(-1 0 0 1 512 0)" />
+</svg>
+</svg>

@@ -1,0 +1,72 @@
+# How ModDeck works (for reviewers and virus checks)
+
+This page explains what ModDeck and its mods do on your PC. Use it to check a download, or to answer a site's malware review. Everything described here is in this repository's source code.
+
+## What's in the installer
+`ModDeck-Setup-<version>.exe` is an NSIS installer built by electron-builder. It isn't code-signed yet, so Windows SmartScreen may warn the first time it runs. It installs per-user to `%LOCALAPPDATA%\Programs\ModDeck` and contains:
+
+| File | What it is | Source |
+|---|---|---|
+| `ModDeck.exe` + `resources\app.asar` | The ModDeck app (Electron, React, TypeScript) | `src/` |
+| `resources\bin\injector.exe` | Small helper that loads a mod DLL into a running game | `native/injector/injector.cpp` |
+| `resources\mods\in-heat\bin\InHeatMod.dll` | The IN HEAT: Lustful Nights mod (in-game menu) | `native/in-heat/src/` |
+| `resources\mods\in-heat\mod.json` | Feature list and settings shown on the game page | `mods/in-heat/mod.json` |
+
+## How a mod is loaded (why antivirus may flag it)
+ModDeck loads mods into the game's process with the standard Windows **DLL injection** method. Trainers and many mod loaders use the same method. `injector.exe` does this:
+
+1. Finds the game process by name (for example `IN HEAT.exe`). It waits until the game has loaded `GameAssembly.dll`.
+2. `OpenProcess` on that one process.
+3. `VirtualAllocEx` + `WriteProcessMemory`: writes the mod DLL's file path into the game.
+4. `CreateRemoteThread` → `LoadLibraryW`: the game loads the DLL from that path.
+
+Antivirus heuristics flag this API pattern, so `injector.exe` can show up as a generic "injector" or "hacktool" detection. That's a false positive: it only touches the game process the user chose, and only loads DLLs that ship with ModDeck.
+
+ModDeck **refuses** games that have anti-cheat (VAC, EasyAntiCheat, BattlEye and others are detected in the install folder). It only loads mods into single-player games.
+
+## What the IN HEAT mod DLL does
+- Draws an in-game menu with Dear ImGui by hooking the game's Direct3D 11/12 `Present` call (MinHook).
+- Reads and changes game state through the Unity IL2CPP runtime API (`il2cpp_*` exports of `GameAssembly.dll`). Examples: keeping sanity full, unlocking the gallery while a switch is on.
+- **Makes no network connections.** The DLL and `injector.exe` contain no networking code.
+- Writes only these files:
+  - `%LOCALAPPDATA%\ModDeck\InHeatMod\InHeatMod.log` and `settings.ini`
+  - `%LOCALAPPDATA%\ModDeck\status\<process id>.json`, which tells ModDeck the game's graphics API
+  - A backup copy of the game's save folder (`...\ModDeck-backups\<date>`), made before any "Unlock all" or "Reset" button changes the save
+
+## What the ModDeck app connects to
+There is no tracking or analytics. The app talks to:
+
+| Service | Why |
+|---|---|
+| Supabase (`*.supabase.co`) | Discord login, mod status, bug reports and mod requests. Only the public "publishable" key is in the app; database rules limit what each user can read and write. |
+| Discord (through Supabase) | Optional login with Discord's standard scopes. The login page opens in your web browser. Supabase stores your Discord name, avatar and email; ModDeck only shows the name and avatar (loaded from `cdn.discordapp.com`). |
+| Steam Web API and Steam CDN (`api.steampowered.com`, `store.steampowered.com`, `shared.cloudflare.steamstatic.com`) | Game names, artwork and store search |
+| GitHub Releases (`github.com/DoctorL1n/ModDeck`) | Update checks: reads `latest.yml` and downloads a newer installer, which is verified with SHA-512 before it runs |
+| `127.0.0.1:47321` (your own PC) | Receives the Discord login redirect, only while a login is in progress |
+
+To find games, ModDeck reads local launcher files: Steam `.acf` manifests, Epic and GOG install data, and folders on your drives. Steam app ids are sent to Steam's API to fetch names and artwork. Nothing about your games is sent to ModDeck's own server, except a mod request you send yourself, which holds just that game's name and Steam id.
+
+## Building it yourself
+Requirements: Windows 10/11 x64, Node.js 22+, and Visual Studio 2022 Build Tools with "Desktop development with C++".
+
+```powershell
+npm install
+npm run build:native    # injector.exe
+npm run build:inheat    # InHeatMod.dll
+npm run dist            # installer in dist\
+```
+
+Copy `.env.example` to `.env` and fill in your own Supabase project for login and online features. The mod loader works without it.
+
+Third-party code: Dear ImGui 1.93.1 (MIT) in `native/third_party/imgui-1.93.1` and MinHook 1.3.4 (BSD 2-Clause) in `native/third_party/minhook-1.3.4`, both unmodified. ImGui's `examples` folder isn't in the repository, because it ships prebuilt GLFW libraries that ModDeck doesn't use.
+
+MSVC and Electron builds embed timestamps, so a rebuild won't be byte-for-byte identical to a release. It will contain the same code.
+
+## Checking a release file
+Each release lists SHA-256 hashes of its files. To check a download:
+
+```powershell
+Get-FileHash .\ModDeck-Setup-0.2.0.exe -Algorithm SHA256
+```
+
+You can also upload the file to https://www.virustotal.com and compare the result with the report linked on the release.

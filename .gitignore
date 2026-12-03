@@ -1,0 +1,13 @@
+node_modules/
+out/
+dist/
+release/
+.env
+*.log
+native/build/
+resources/bin/*.exe
+resources/bin/*.obj
+mods/*/bin/
+
+# Upstream ImGui examples ship prebuilt GLFW .lib files that ModDeck does not use
+native/third_party/imgui-1.93.1/examples/

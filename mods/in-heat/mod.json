@@ -1,0 +1,236 @@
+{
+  "id": "in-heat",
+  "name": "IN HEAT Mod Menu",
+  "version": "0.3.0",
+  "description": "An in-game menu with automation, unlocks and quality-of-life tools for IN HEAT: Lustful Nights. Press INSERT in-game to open it.",
+  "game": {
+    "name": "IN HEAT: Lustful Nights",
+    "steamAppId": 1962890,
+    "processName": "IN HEAT.exe",
+    "waitForModule": "GameAssembly.dll",
+    "injectDelayMs": 5000,
+    "graphics": {
+      "apis": [
+        "d3d11",
+        "d3d12"
+      ],
+      "launchOption": "-force-d3d11",
+      "note": "IN HEAT uses DirectX 11 by default, so you only need the launch option if your game starts on Vulkan."
+    }
+  },
+  "supportedBuild": "25989072",
+  "engine": "Unity (IL2CPP)",
+  "dll": "InHeatMod.dll",
+  "hotkey": "INSERT",
+  "tabs": [
+    {
+      "tab": "Security Office",
+      "icon": "shield",
+      "features": [
+        {
+          "name": "Auto-fix hazards",
+          "description": "Fixes the valve, power panel and cleaning robot when they act up.",
+          "status": "beta"
+        },
+        {
+          "name": "Block Misty",
+          "description": "Wins the door-close minigame whenever Misty tries to get in.",
+          "status": "beta"
+        },
+        {
+          "name": "Smart doors",
+          "description": "Shuts the left or right door while someone is at it, then opens it again.",
+          "status": "beta"
+        },
+        {
+          "name": "Infinite sanity",
+          "description": "Sanity stays full, so low-sanity glitches never start.",
+          "status": "beta"
+        },
+        {
+          "name": "Unlimited microwave",
+          "description": "The microwave never breaks, however often you use it.",
+          "status": "beta"
+        }
+      ]
+    },
+    {
+      "tab": "Nightclub",
+      "icon": "music",
+      "features": [
+        {
+          "name": "Smart assignment",
+          "description": "Matches each waiting customer with a girl they like and a free room.",
+          "status": "beta"
+        },
+        {
+          "name": "Infinite patience",
+          "description": "Waiting customers never run out of patience and leave.",
+          "status": "beta"
+        },
+        {
+          "name": "Calm staff",
+          "description": "Keeps every girl's excitement at zero, so none of them turns excited.",
+          "status": "beta"
+        },
+        {
+          "name": "Auto-clean rooms",
+          "description": "Cleans a room as soon as it gets dirty.",
+          "status": "beta"
+        },
+        {
+          "name": "Auto-fix fuses",
+          "description": "Fixes the fuse box and broken rooms right away.",
+          "status": "beta"
+        },
+        {
+          "name": "Auto-win Jailbreak",
+          "description": "Beats the Jailbreak bomb game before its timer runs out.",
+          "status": "beta"
+        }
+      ]
+    },
+    {
+      "tab": "Arcade",
+      "icon": "gamepad",
+      "features": [
+        {
+          "name": "Infinite energy",
+          "description": "Energy stays full all night.",
+          "status": "beta"
+        },
+        {
+          "name": "Infinite psych",
+          "description": "Psych stays full, so Saya's abilities are always ready.",
+          "status": "beta"
+        },
+        {
+          "name": "No corruption",
+          "description": "Corruption stays at zero, so it never sets off a calamity.",
+          "status": "beta"
+        },
+        {
+          "name": "No noise",
+          "description": "Keeps the arcade's noise meter at zero.",
+          "status": "beta"
+        },
+        {
+          "name": "Fuses never break",
+          "description": "Stops fuses from blowing and fixes one that already has.",
+          "status": "beta"
+        },
+        {
+          "name": "Auto-defuse bombs",
+          "description": "Defuses Poppi's bomb and the plushie bomb.",
+          "status": "beta"
+        },
+        {
+          "name": "Auto-dodge attacks",
+          "description": "Wins the jump, vent, card-pick and pitfall attack minigames.",
+          "status": "beta"
+        },
+        {
+          "name": "Auto-win arcade games",
+          "description": "Finishes Piano Tiles, Paparazzi Panic, Corpo Crush and KTG2.",
+          "status": "beta"
+        }
+      ]
+    },
+    {
+      "tab": "Dating Sim",
+      "icon": "heart",
+      "features": [
+        {
+          "name": "Unlock all dates",
+          "description": "Unlocks every Dating Sim entry. Your save is backed up first.",
+          "status": "beta"
+        }
+      ]
+    },
+    {
+      "tab": "Progress",
+      "icon": "star",
+      "features": [
+        {
+          "name": "Unlock all levels",
+          "description": "Every night and boss level in the level select. Your save is backed up first.",
+          "status": "beta"
+        },
+        {
+          "name": "Level reset buttons",
+          "description": "Lock any night or boss level again, one at a time or all at once.",
+          "status": "beta"
+        },
+        {
+          "name": "Unlock media & plushies",
+          "description": "Every media entry and plushie. Your save is backed up first.",
+          "status": "beta"
+        },
+        {
+          "name": "Show the full gallery",
+          "description": "Unlocks every character and animation in the gallery while it's on. Your save isn't changed.",
+          "status": "beta"
+        }
+      ]
+    },
+    {
+      "tab": "General",
+      "icon": "sliders",
+      "features": [
+        {
+          "name": "Skip 1 hour",
+          "description": "Jumps the night clock ahead by one hour, in any mode.",
+          "status": "beta"
+        },
+        {
+          "name": "FPS unlocker",
+          "description": "Removes the frame-rate cap and turns off V-Sync, with a frame-rate target.",
+          "status": "beta"
+        },
+        {
+          "name": "FPS counter",
+          "description": "Shows your frame rate in a corner of the screen.",
+          "status": "beta"
+        },
+        {
+          "name": "Live game info",
+          "description": "Shows the mode, level, time and stats in a corner.",
+          "status": "beta"
+        }
+      ]
+    }
+  ],
+  "changelog": [
+    {
+      "version": "0.3.0",
+      "date": "2026-12-03",
+      "notes": [
+        "New menu design: sidebar, search, grouped settings and the ModDeck dragon logo.",
+        "Smoother animations, and you can drag the menu anywhere (it remembers where).",
+        "While the menu is open, your clicks and keys no longer reach the game.",
+        "Features are now sorted by the game mode they work in. Energy, psych and corruption only exist in Arcade, so they moved there.",
+        "New: Unlimited microwave, Infinite patience, Calm staff, No noise, Fuses never break, Auto-defuse bombs, Auto-dodge attacks and Skip 1 hour.",
+        "Show the full gallery now also unlocks every character, not only their animations.",
+        "ModDeck now warns you when the game runs on Vulkan, where the menu cannot show."
+      ]
+    },
+    {
+      "version": "0.2.0",
+      "date": "2026-12-03",
+      "notes": [
+        "First playable build of the mod menu: press INSERT in-game to open it.",
+        "Every feature is in, marked beta until it has been tested in the game.",
+        "Unlocks and level resets back up your save first (in the game's save folder, under ModDeck-backups).",
+        "Works with both Direct3D 11 and Direct3D 12."
+      ]
+    },
+    {
+      "version": "0.1.0",
+      "date": "2026-12-02",
+      "notes": [
+        "Mod page added to ModDeck.",
+        "Mod DLL is in development."
+      ]
+    }
+  ]
+}
