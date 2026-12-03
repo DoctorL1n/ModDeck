@@ -95,9 +95,11 @@ A feature's `status` can be `planned`, `beta` or `ready`. Anything other than `r
 
 ## Virustotal
 
-- [InHeatMod.dll](https://www.virustotal.com/gui/file/13bc60cafdef7d9a284bc3288f9a2c8dc2c6a29270bd039f856c4ac369745342/detection)
-- [ModDeck-Setup-0.2.0](https://www.virustotal.com/gui/file-analysis/OTNlN2QzODYxNWViYjA0OGE2MjZjMmNlN2QyMjViMmY6MTc5NjI3NzExOQ==)
-- [Injector](https://www.virustotal.com/gui/file/129434f4eb29b92e87c27054a82040452fd849e80d2897a85041d7e5290b4cfc?nocache=1)
+Scans of the v0.2.1 release files. Their SHA-256 hashes are in [VERIFY.md](VERIFY.md).
+
+- [InHeatMod.dll](https://www.virustotal.com/gui/file-analysis/ZjViNjZhNzdiYzk2MDk2YzM1ZDk1MDU2NTlkMjA4N2E6MTc5NjMxMTU0OQ==)
+- [ModDeck-Setup-0.2.1](https://www.virustotal.com/gui/file-analysis/OTE3ZWE2OTZmNDkxYzgxNzA3YWFhZjgwYzM3MjI5NGM6MTc5NjMxMTM5NQ==)
+- [Injector](https://www.virustotal.com/gui/file/ae8eae2b7b5b3b10b6df7068463cbad32e812e733424943e2052fda4256d8807?nocache=1)
 
 ## Releasing
 See [docs/RELEASING.md](docs/RELEASING.md).
