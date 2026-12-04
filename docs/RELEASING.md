@@ -23,10 +23,11 @@ Development builds never install updates. While `UPDATE_FEED_URL` is empty, no c
    - the installer;
    - `latest.yml`;
    - `injector.exe`;
-   - `InHeatMod.dll`.
+   - `InHeatMod.dll`;
+   - `SpdhMod.dll`.
 4. Put the hash rows the script prints into the table in `VERIFY.md`, and change the version there. Commit, then tag the commit `v<version>` and push the tag.
 5. Create a GitHub release from that tag. Upload every file in `release/v<version>/`.
-6. Upload the installer, `injector.exe` and `InHeatMod.dll` to <https://www.virustotal.com>, so the report links in `VERIFY.md` work.
+6. Upload the installer, `injector.exe`, `InHeatMod.dll` and `SpdhMod.dll` to <https://www.virustotal.com>, so the report links in `VERIFY.md` work.
 
 Every installed copy picks up the release the next time it starts.
 

@@ -11,11 +11,13 @@ This page explains what ModDeck and its mods do on your PC. Use it to check a do
 | `resources\bin\injector.exe` | Small helper that loads a mod DLL into a running game | `native/injector/injector.cpp` |
 | `resources\mods\in-heat\bin\InHeatMod.dll` | The IN HEAT: Lustful Nights mod (in-game menu) | `native/in-heat/src/` |
 | `resources\mods\in-heat\mod.json` | Feature list and settings shown on the game page | `mods/in-heat/mod.json` |
+| `resources\mods\spdh\bin\SpdhMod.dll` | The Sex-Pop Demon Hunters mod (in-game menu) | `native/spdh/src/` |
+| `resources\mods\spdh\mod.json` | Feature list and settings shown on the game page | `mods/spdh/mod.json` |
 
 ## How a mod is loaded (why antivirus may flag it)
 ModDeck loads mods into the game's process with the standard Windows **DLL injection** method. Trainers and many mod loaders use the same method. `injector.exe` does this:
 
-1. Finds the game process by name (for example `IN HEAT.exe`). It waits until the game has loaded `GameAssembly.dll`.
+1. Finds the game process by name (for example `IN HEAT.exe`). It waits until the game has loaded its script runtime: `GameAssembly.dll` for IL2CPP games, `mono-2.0-bdwgc.dll` for Mono games.
 2. `OpenProcess` on that one process.
 3. `VirtualAllocEx` + `WriteProcessMemory`: writes the mod DLL's file path into the game.
 4. `CreateRemoteThread` → `LoadLibraryW`: the game loads the DLL from that path.
@@ -32,6 +34,16 @@ ModDeck **refuses** games that have anti-cheat (VAC, EasyAntiCheat, BattlEye and
   - `%LOCALAPPDATA%\ModDeck\InHeatMod\InHeatMod.log` and `settings.ini`
   - `%LOCALAPPDATA%\ModDeck\status\<process id>.json`, which tells ModDeck the game's graphics API
   - A backup copy of the game's save folder (`...\ModDeck-backups\<date>`), made before any "Unlock all" or "Reset" button changes the save
+
+## What the Sex-Pop Demon Hunters mod DLL does
+- Draws the same in-game menu as the IN HEAT mod (Dear ImGui on the game's Direct3D 11/12 `Present`).
+- Reads and changes game state through the Mono embedding API (`mono_*` exports of the game's `mono-2.0-bdwgc.dll`). Examples: winning the minigame being played, playing it for you (Autoplay calls the same game methods the minigame's buttons call), keeping rhythm-game HP full, adding items.
+- Hooks five of the game's own methods so its features run on the game's main thread and menu clicks don't reach the game. Mono compiles C# methods to machine code at runtime; the mod asks Mono for that code and hooks it with MinHook. When MinHook can't place its hook (it needs free memory within 2 GB of the code), the mod writes a 14-byte jump instead, while the game's other threads are paused (`native/spdh/src/jithook.cpp`).
+- **Makes no network connections.**
+- Writes only these files:
+  - `%LOCALAPPDATA%\ModDeck\SpdhMod\SpdhMod.log` and `settings.ini`
+  - `%LOCALAPPDATA%\ModDeck\status\<process id>.json`
+  - Before the first stat or item change of a session, a backup in `%LOCALAPPDATA%\ModDeck\SpdhMod\backups\save-<date>\`: a copy of the game's save folder, and the game's Unity settings from the registry as `prefs.reg`. The registry is only read.
 
 ## What the ModDeck app connects to
 There is no tracking or analytics. The app talks to:
@@ -53,6 +65,7 @@ Requirements: Windows 10/11 x64, Node.js 22+, and Visual Studio 2022 Build Tools
 npm install
 npm run build:native    # injector.exe
 npm run build:inheat    # InHeatMod.dll
+npm run build:spdh      # SpdhMod.dll
 npm run dist            # installer in dist\
 ```
 
@@ -66,7 +79,7 @@ MSVC and Electron builds embed timestamps, so a rebuild won't be byte-for-byte i
 Each release lists SHA-256 hashes of its files. To check a download:
 
 ```powershell
-Get-FileHash .\ModDeck-Setup-0.2.1.exe -Algorithm SHA256
+Get-FileHash .\ModDeck-Setup-0.2.2.exe -Algorithm SHA256
 ```
 
 You can also upload the file to https://www.virustotal.com and compare the result with the report linked on the release.

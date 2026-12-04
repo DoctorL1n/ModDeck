@@ -1,0 +1,119 @@
+{
+  "id": "spdh",
+  "name": "Sex-Pop Demon Hunters Mod Menu",
+  "version": "0.1.0",
+  "description": "An in-game menu for Sex-Pop Demon Hunters: win minigames or let the mod play them for you, rhythm-game cheats, a stats and items editor and the full gallery. Press INSERT in-game to open it.",
+  "game": {
+    "name": "Sex-Pop Demon Hunters",
+    "steamAppId": 4355490,
+    "processName": "SPDH.exe",
+    "waitForModule": "mono-2.0-bdwgc.dll",
+    "injectDelayMs": 5000,
+    "graphics": {
+      "apis": [
+        "d3d11",
+        "d3d12"
+      ],
+      "launchOption": "-force-d3d11",
+      "note": "Sex-Pop Demon Hunters uses DirectX 11 by default, so you only need the launch option if your game starts on Vulkan."
+    }
+  },
+  "supportedBuild": "27089031",
+  "engine": "Unity (Mono)",
+  "dll": "SpdhMod.dll",
+  "hotkey": "INSERT",
+  "tabs": [
+    {
+      "tab": "Minigames",
+      "icon": "gamepad",
+      "features": [
+        {
+          "name": "Win this minigame",
+          "description": "Instantly wins the minigame you're playing: Slaps, Arm Wrestling, Boss Fight, Graffiti, Neon Bar, Snake, Rhythm, Gym or Puzzle.",
+          "status": "beta"
+        },
+        {
+          "name": "Auto-win minigames",
+          "description": "Wins each minigame a moment after it starts. With Autoplay on, it only wins the minigames Autoplay can't play.",
+          "status": "ready"
+        },
+        {
+          "name": "Autoplay",
+          "description": "Plays the minigame for you with the same inputs a player gives: hits every rhythm and Boss Fight note, taps Arm Wrestling, Neon Bar and Gym at the right moment, fights Slaps and solves the Puzzle. Graffiti and Snake aren't covered; use Win or Auto-win there.",
+          "status": "beta"
+        },
+        {
+          "name": "No damage",
+          "description": "In the rhythm game, missed notes cost no HP, so a song can't be failed.",
+          "status": "beta"
+        },
+        {
+          "name": "Ultimate always ready",
+          "description": "Keeps the rhythm game's Ultimate meter full.",
+          "status": "beta"
+        }
+      ]
+    },
+    {
+      "tab": "Player",
+      "icon": "heart",
+      "features": [
+        {
+          "name": "Stats editor",
+          "description": "Raise or lower any of your stats. Your save is backed up before the first change.",
+          "status": "beta"
+        },
+        {
+          "name": "Items editor",
+          "description": "Add or remove any item in the game. Your save is backed up before the first change.",
+          "status": "beta"
+        }
+      ]
+    },
+    {
+      "tab": "Gallery",
+      "icon": "star",
+      "features": [
+        {
+          "name": "Show the full gallery",
+          "description": "Opens every scene and art card in the gallery while the switch is on. Your save isn't changed.",
+          "status": "beta"
+        }
+      ]
+    },
+    {
+      "tab": "General",
+      "icon": "sliders",
+      "features": [
+        {
+          "name": "FPS unlocker",
+          "description": "Removes the frame-rate cap and turns off V-Sync, with an optional target (60 to 240).",
+          "status": "beta"
+        },
+        {
+          "name": "FPS counter",
+          "description": "Shows your frame rate in a corner of the screen.",
+          "status": "beta"
+        },
+        {
+          "name": "Live game info",
+          "description": "Shows the current minigame, HP, Ultimate and score in a corner.",
+          "status": "beta"
+        }
+      ]
+    }
+  ],
+  "changelog": [
+    {
+      "version": "0.1.0",
+      "date": "2026-12-04",
+      "notes": [
+        "First build of the mod menu: press INSERT in-game to open it.",
+        "Autoplay plays the rhythm game, Boss Fight, Arm Wrestling, Neon Bar, Gym, Slaps and Puzzle for you.",
+        "Every feature is in, marked beta until it has been tested in the game.",
+        "Stat and item changes back up your save first (to %LOCALAPPDATA%\\ModDeck\\SpdhMod\\backups).",
+        "Works with both Direct3D 11 and Direct3D 12."
+      ]
+    }
+  ]
+}

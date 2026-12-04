@@ -11,6 +11,17 @@ export interface AppChangelogEntry {
 
 export const APP_CHANGELOG: AppChangelogEntry[] = [
   {
+    version: '0.2.2',
+    date: '2026-12-04',
+    headline: 'A new mod for Sex-Pop Demon Hunters.',
+    notes: [
+      'New mod: Sex-Pop Demon Hunters Mod Menu 0.1.0. Load it from the game page, then press INSERT in-game to open the menu.',
+      'Win any minigame instantly, have every minigame won a moment after it starts, or turn on Autoplay and let the mod play the rhythm game, Boss Fight, Arm Wrestling, Neon Bar, Gym, Slaps and Puzzle for you.',
+      'Also in the menu: rhythm-game cheats (no damage, Ultimate always ready), a stats and items editor that backs up your save first, the full gallery, an FPS unlocker and an FPS counter.',
+      'Most features are marked beta until they have been tested in every minigame. Report anything that breaks from the game page.'
+    ]
+  },
+  {
     version: '0.2.1',
     date: '2026-12-03',
     headline: 'Sign in with Discord or continue as a guest.',

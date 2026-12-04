@@ -16,22 +16,23 @@ For a longer description of the app, see [docs/HOW-IT-WORKS.md](docs/HOW-IT-WORK
 - **The mod DLL and `injector.exe` make no network connections.** The app only talks to the services listed under [Network](#network).
 - **Nothing starts with Windows.** There are no services, scheduled tasks, Run registry keys or browser extensions. Uninstalling from Windows Settings removes it.
 
-## Release v0.2.1
-The release is on GitHub: <https://github.com/DoctorL1n/ModDeck/releases/tag/v0.2.1>. It was built from the commit tagged `v0.2.1`.
+## Release v0.2.2
+The release is on GitHub: <https://github.com/DoctorL1n/ModDeck/releases/tag/v0.2.2>. It was built from the commit tagged `v0.2.2`.
 
 | File | What it is | SHA-256 | VirusTotal |
 |---|---|---|---|
-| `ModDeck-Setup-0.2.1.exe` | Installer (NSIS, built by electron-builder, not code-signed) | `4f94af059bc6eeeac95bcf44fb80798f3e77127500e77b360cbc27520cbb0d80` | [report](https://www.virustotal.com/gui/file/4f94af059bc6eeeac95bcf44fb80798f3e77127500e77b360cbc27520cbb0d80) |
-| `injector.exe` | The DLL injector. The installer puts it in `resources\bin\` | `ae8eae2b7b5b3b10b6df7068463cbad32e812e733424943e2052fda4256d8807` | [report](https://www.virustotal.com/gui/file/ae8eae2b7b5b3b10b6df7068463cbad32e812e733424943e2052fda4256d8807) |
-| `InHeatMod.dll` | The IN HEAT: Lustful Nights mod. The installer puts it in `resources\mods\in-heat\bin\` | `d2ed311285dfeb480a3ff551a9a831ec4e20f0a01bd3b395e1e4e39c971a019d` | [report](https://www.virustotal.com/gui/file/d2ed311285dfeb480a3ff551a9a831ec4e20f0a01bd3b395e1e4e39c971a019d) |
-| `ModDeck.exe` | Electron's app executable, installed to `%LOCALAPPDATA%\Programs\ModDeck\` | `0202de9aa4f7248ac4f99745c7e45e7028a3fe3185fba519792173abbe746082` | [report](https://www.virustotal.com/gui/file/0202de9aa4f7248ac4f99745c7e45e7028a3fe3185fba519792173abbe746082) |
+| `ModDeck-Setup-0.2.2.exe` | Installer (NSIS, built by electron-builder, not code-signed) | `d2fdf3ce2a0f44ed6aa59d3a0727b3ba6085367fe1c0a07fd59dd007b6cf0cb2` | [report](https://www.virustotal.com/gui/file/d2fdf3ce2a0f44ed6aa59d3a0727b3ba6085367fe1c0a07fd59dd007b6cf0cb2) |
+| `injector.exe` | The DLL injector. The installer puts it in `resources\bin\` | `9e07ddd3f713b2781016b388429bd9d1ea8ac72140d054329983b7522cdfefaa` | [report](https://www.virustotal.com/gui/file/9e07ddd3f713b2781016b388429bd9d1ea8ac72140d054329983b7522cdfefaa) |
+| `InHeatMod.dll` | The IN HEAT: Lustful Nights mod. The installer puts it in `resources\mods\in-heat\bin\` | `ec7f3b0ba95ca3b91b6a34bddd3e74cd8da5793e75cc042a9a025dd413ebf58d` | [report](https://www.virustotal.com/gui/file/ec7f3b0ba95ca3b91b6a34bddd3e74cd8da5793e75cc042a9a025dd413ebf58d) |
+| `SpdhMod.dll` | The Sex-Pop Demon Hunters mod. The installer puts it in `resources\mods\spdh\bin\` | `f8761370d6fe12ae592d89ef86f059def8ac9f98917ca247826aab3167dfe432` | [report](https://www.virustotal.com/gui/file/f8761370d6fe12ae592d89ef86f059def8ac9f98917ca247826aab3167dfe432) |
+| `ModDeck.exe` | Electron's app executable, installed to `%LOCALAPPDATA%\Programs\ModDeck\` | `89804af303cb3aeb4573fd98a22dbb3e42d7ddf05e032f98b2267acc97dd2150` | [report](https://www.virustotal.com/gui/file/89804af303cb3aeb4573fd98a22dbb3e42d7ddf05e032f98b2267acc97dd2150) |
 
-`injector.exe` and `InHeatMod.dll` are also attached to the release as separate files. Scanners see them directly that way, instead of inside the installer's compressed archive. `SHA256SUMS.txt` on the release holds the same hashes.
+`injector.exe`, `InHeatMod.dll` and `SpdhMod.dll` are also attached to the release as separate files. Scanners see them directly that way, instead of inside the installer's compressed archive. `SHA256SUMS.txt` on the release holds the same hashes.
 
 To check a file, run this in PowerShell and compare the hash with the table:
 
 ```powershell
-Get-FileHash .\ModDeck-Setup-0.2.1.exe -Algorithm SHA256
+Get-FileHash .\ModDeck-Setup-0.2.2.exe -Algorithm SHA256
 ```
 
 You can also look inside the installer without running it. Open it in 7-Zip, then open `$PLUGINSDIR\app-64.7z`; the program files are in that archive. To read the app's JavaScript, unpack `resources\app.asar`:
@@ -44,14 +45,20 @@ npx @electron/asar extract app.asar app-src
 - **`injector.exe`**: a generic heuristic detection is possible, such as `HackTool`, `Injector`, `RiskTool` or `Generic`/`ML`. It comes from the API pattern below, not from a known malware signature.
 - **The installer**: some scanners flag unsigned NSIS installers, or report the detection of `injector.exe` inside them.
 - **`InHeatMod.dll`**: it hooks Direct3D `Present` with MinHook to draw its menu, as overlays do. Heuristic scanners sometimes flag hooking libraries.
+- **`SpdhMod.dll`**: it draws its menu the same way. It also overwrites the first bytes of five of the game's own compiled C# methods with a jump into the mod, so the mod's code runs on the game's main thread ([`native/spdh/src/jithook.cpp`](native/spdh/src/jithook.cpp)). This happens only inside the game's process, but changing code in memory (`VirtualProtect` with execute rights) is a pattern heuristic scanners watch for.
 
-### Changes since v0.2.0
-- The app now opens on a welcome screen where the player signs in with Discord or continues as a guest ([`src/renderer/src/components/Welcome.tsx`](src/renderer/src/components/Welcome.tsx)).
-- The native code (`native/`) didn't change. `injector.exe` and `InHeatMod.dll` were rebuilt from the same source. Their hashes still changed, because MSVC writes timestamps into its output.
+### Changes since v0.2.1
+- A new mod for Sex-Pop Demon Hunters (Steam app 4355490): [`native/spdh/`](native/spdh) builds `SpdhMod.dll`, and [`mods/spdh/mod.json`](mods/spdh/mod.json) lists its features. The game uses Unity's Mono runtime, so the mod uses the Mono embedding API ([`native/spdh/src/mono.cpp`](native/spdh/src/mono.cpp)) where the IN HEAT mod uses IL2CPP.
+- The app's code only gained a "What's new" entry ([`src/shared/changelog.ts`](src/shared/changelog.ts)). The app already loads every mod folder it ships with, and `injector.exe` already waited for Mono games (`--wait-module`).
+- `injector.exe` and `InHeatMod.dll` were rebuilt from unchanged source. Their hashes still changed, because MSVC writes timestamps into its output.
 
 ### Older releases
 | Release | File | SHA-256 |
 |---|---|---|
+| [v0.2.1](https://github.com/DoctorL1n/ModDeck/releases/tag/v0.2.1) | `ModDeck-Setup-0.2.1.exe` | [`4f94af059bc6eeeac95bcf44fb80798f3e77127500e77b360cbc27520cbb0d80`](https://www.virustotal.com/gui/file/4f94af059bc6eeeac95bcf44fb80798f3e77127500e77b360cbc27520cbb0d80) |
+| v0.2.1 | `injector.exe` | [`ae8eae2b7b5b3b10b6df7068463cbad32e812e733424943e2052fda4256d8807`](https://www.virustotal.com/gui/file/ae8eae2b7b5b3b10b6df7068463cbad32e812e733424943e2052fda4256d8807) |
+| v0.2.1 | `InHeatMod.dll` | [`d2ed311285dfeb480a3ff551a9a831ec4e20f0a01bd3b395e1e4e39c971a019d`](https://www.virustotal.com/gui/file/d2ed311285dfeb480a3ff551a9a831ec4e20f0a01bd3b395e1e4e39c971a019d) |
+| v0.2.1 | `ModDeck.exe` | [`0202de9aa4f7248ac4f99745c7e45e7028a3fe3185fba519792173abbe746082`](https://www.virustotal.com/gui/file/0202de9aa4f7248ac4f99745c7e45e7028a3fe3185fba519792173abbe746082) |
 | [v0.2.0](https://github.com/DoctorL1n/ModDeck/releases/tag/v0.2.0) | `ModDeck-Setup-0.2.0.exe` | `57f7a41498d538ec6583a772818cb58521130ef722e427b7d1a23e3cc0009c65` |
 | v0.2.0 | `injector.exe` | `129434f4eb29b92e87c27054a82040452fd849e80d2897a85041d7e5290b4cfc` |
 | v0.2.0 | `InHeatMod.dll` | `13bc60cafdef7d9a284bc3288f9a2c8dc2c6a29270bd039f856c4ac369745342` |
@@ -61,10 +68,11 @@ npx @electron/asar extract app.asar app-src
 
 | What to check | File | What you'll find |
 |---|---|---|
-| The injection | [`native/injector/injector.cpp`](native/injector/injector.cpp) (260 lines) | Finds the game by process name and waits until the game has loaded `GameAssembly.dll`. Then it calls `OpenProcess` → `VirtualAllocEx` → `WriteProcessMemory` (only the DLL's path) → `CreateRemoteThread(LoadLibraryW)`, and frees the memory. Output is JSON lines for the app. |
+| The injection | [`native/injector/injector.cpp`](native/injector/injector.cpp) (260 lines) | Finds the game by process name and waits until the game has loaded its script runtime (`GameAssembly.dll` or `mono-2.0-bdwgc.dll`). Then it calls `OpenProcess` → `VirtualAllocEx` → `WriteProcessMemory` (only the DLL's path) → `CreateRemoteThread(LoadLibraryW)`, and frees the memory. Output is JSON lines for the app. |
 | Which DLL is loaded | [`src/main/mods.ts`](src/main/mods.ts), [`src/main/injector.ts`](src/main/injector.ts) | The app only passes a DLL from its own `resources\mods\<id>\bin\` folder, named in that mod's `mod.json`. |
 | Anti-cheat refusal | [`src/main/scanner/analyze.ts`](src/main/scanner/analyze.ts), [`src/main/injector.ts`](src/main/injector.ts) | `analyze.ts` looks for VAC, EasyAntiCheat, BattlEye and other anti-cheat files in the game folder. `injector.ts` refuses to load a mod into any game where it found one. |
 | What the mod does | [`native/in-heat/src/`](native/in-heat/src) | `render.cpp`: Direct3D 11/12 overlay with Dear ImGui. `game.cpp`: game changes through the Unity IL2CPP API, run on the game's main thread. `menu.cpp`: the menu. `dllmain.cpp`: startup. `common.cpp`: log and settings files. |
+| What the Sex-Pop Demon Hunters mod does | [`native/spdh/src/`](native/spdh/src) | The same layout, with `mono.cpp` (the Unity Mono API) in place of IL2CPP, and `jithook.cpp`, which hooks the game's compiled C# methods inside the game's own process. |
 | Auto-update | [`src/main/updater.ts`](src/main/updater.ts) | Reads `latest.yml` from this repository's GitHub Releases. It downloads the installer named there and runs it only if its SHA-512 matches. |
 | Online rules | [`supabase/schema.sql`](supabase/schema.sql) | The database tables and row-level security rules. Only the public "publishable" key is in the app. |
 | What gets installed | [`package.json`](package.json) → `build` | electron-builder config: the app, `injector.exe` and the `mods` folder. No other programs or drivers. |
@@ -73,7 +81,7 @@ Quick checks you can run on the source:
 
 ```powershell
 # No networking, process-launch or persistence APIs in the native code (prints nothing):
-Select-String -Path native\injector\*.cpp, native\in-heat\src\*.cpp -Pattern 'WinHttp|wininet|InternetOpen|URLDownload|WSAStartup|socket\(|RegSetValue|RegCreateKey|CreateService|CreateProcess|ShellExecute|WinExec'
+Select-String -Path native\injector\*.cpp, native\in-heat\src\*.cpp, native\spdh\src\*.cpp -Pattern 'WinHttp|wininet|InternetOpen|URLDownload|WSAStartup|socket\(|RegSetValue|RegCreateKey|CreateService|CreateProcess|ShellExecute|WinExec'
 
 # Every remote-process call is in injector.cpp:
 Select-String -Path native\injector\injector.cpp -Pattern 'OpenProcess|VirtualAllocEx|WriteProcessMemory|CreateRemoteThread'
@@ -81,10 +89,10 @@ Select-String -Path native\injector\injector.cpp -Pattern 'OpenProcess|VirtualAl
 
 ## Files ModDeck writes
 - App settings and login session: `%APPDATA%\ModDeck\` (Electron's user data folder).
-- Mod log and settings: `%LOCALAPPDATA%\ModDeck\InHeatMod\InHeatMod.log` and `settings.ini`.
+- Mod logs and settings: `%LOCALAPPDATA%\ModDeck\InHeatMod\InHeatMod.log` and `%LOCALAPPDATA%\ModDeck\SpdhMod\SpdhMod.log`, each with a `settings.ini`.
 - Graphics API note for the app: `%LOCALAPPDATA%\ModDeck\status\<process id>.json`.
 - Downloaded updates: `%TEMP%\moddeck-update\`.
-- Before any mod button changes a game save ("Unlock all", "Reset"), the mod copies the save files to `<game save folder>\ModDeck-backups\<date>`.
+- Before any mod button changes a game save ("Unlock all", "Reset"), the IN HEAT mod copies the save files to `<game save folder>\ModDeck-backups\<date>`. Before the first stat or item change, the Sex-Pop Demon Hunters mod copies them to `%LOCALAPPDATA%\ModDeck\SpdhMod\backups\save-<date>\`.
 
 ## Network
 There's no tracking or analytics. Only the Electron app uses the network:
@@ -107,7 +115,7 @@ Requirements:
 ```powershell
 git clone https://github.com/DoctorL1n/ModDeck
 cd ModDeck
-git checkout v0.2.1
+git checkout v0.2.2
 npm ci
 npm run dist
 ```
