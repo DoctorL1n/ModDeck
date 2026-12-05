@@ -17,23 +17,23 @@ For a longer description of the app, see [docs/HOW-IT-WORKS.md](docs/HOW-IT-WORK
 - **The mod DLL and `injector.exe` make no network connections.** The app only talks to the services listed under [Network](#network).
 - **Nothing starts with Windows.** There are no services, scheduled tasks, Run registry keys or browser extensions. Uninstalling from Windows Settings removes it.
 
-## Release v0.3.3
-The release is on GitHub: <https://github.com/DoctorL1n/ModDeck/releases/tag/v0.3.3>. It was built from the commit tagged `v0.3.3`.
+## Release v0.3.4
+The release is on GitHub: <https://github.com/DoctorL1n/ModDeck/releases/tag/v0.3.4>. It was built from the commit tagged `v0.3.4`.
 
 | File | What it is | SHA-256 | VirusTotal |
 |---|---|---|---|
-| `ModDeck-Setup-0.3.3.exe` | Installer (NSIS, built by electron-builder, not code-signed) | `de05cce745c5c8fd9b56ab26330a04b18ce5a2d64ccf06b29c74b3a7af057ebc` | [report](https://www.virustotal.com/gui/file/de05cce745c5c8fd9b56ab26330a04b18ce5a2d64ccf06b29c74b3a7af057ebc) |
-| `injector.exe` | The DLL injector. The installer puts it in `resources\bin\` | `8fc3b9a4609522e4218bb9558de0643b793255343ce5932c540424a99c919e72` | [report](https://www.virustotal.com/gui/file/8fc3b9a4609522e4218bb9558de0643b793255343ce5932c540424a99c919e72) |
-| `InHeatMod.dll` | The IN HEAT: Lustful Nights mod. The installer puts it in `resources\mods\in-heat\bin\` | `fa09acaebf5d9c574343a442a7f317a101dabb335ab186ab8ebff2de240b7ffa` | [report](https://www.virustotal.com/gui/file/fa09acaebf5d9c574343a442a7f317a101dabb335ab186ab8ebff2de240b7ffa) |
-| `SpdhMod.dll` | The Sex-Pop Demon Hunters mod. The installer puts it in `resources\mods\spdh\bin\` | `2ae40b13bb820286907c94a68dc4e27319f495c99282493cd88672bcb367f513` | [report](https://www.virustotal.com/gui/file/2ae40b13bb820286907c94a68dc4e27319f495c99282493cd88672bcb367f513) |
-| `ModDeck.exe` | Electron's app executable, installed to `%LOCALAPPDATA%\Programs\ModDeck\` | `b6417181d94b8695eb5deeb9bb1806ac5217a6829f0746af36b99e753fb5a300` | [report](https://www.virustotal.com/gui/file/b6417181d94b8695eb5deeb9bb1806ac5217a6829f0746af36b99e753fb5a300) |
+| `ModDeck-Setup-0.3.4.exe` | Installer (NSIS, built by electron-builder, not code-signed) | `fdb831ff363b8cc3919fe1cd43d430107494d1815ee6b33b8bc17a562354cbbc` | [report](https://www.virustotal.com/gui/file/fdb831ff363b8cc3919fe1cd43d430107494d1815ee6b33b8bc17a562354cbbc) |
+| `injector.exe` | The DLL injector. The installer puts it in `resources\bin\` | `303693698722214152565e53eda22a6a42a21b14b049d00a076953ad0d95da05` | [report](https://www.virustotal.com/gui/file/303693698722214152565e53eda22a6a42a21b14b049d00a076953ad0d95da05) |
+| `InHeatMod.dll` | The IN HEAT: Lustful Nights mod. The installer puts it in `resources\mods\in-heat\bin\` | `362f7e9ac0f8bf6719b407ce5bebf39e5ca2befe46dee35a5770c63f55666a07` | [report](https://www.virustotal.com/gui/file/362f7e9ac0f8bf6719b407ce5bebf39e5ca2befe46dee35a5770c63f55666a07) |
+| `SpdhMod.dll` | The Sex-Pop Demon Hunters mod. The installer puts it in `resources\mods\spdh\bin\` | `3f7c2178d94e524aa9bf1c7beccee559a600488338e6723eb846060cc5c36549` | [report](https://www.virustotal.com/gui/file/3f7c2178d94e524aa9bf1c7beccee559a600488338e6723eb846060cc5c36549) |
+| `ModDeck.exe` | Electron's app executable, installed to `%LOCALAPPDATA%\Programs\ModDeck\` | `11ee5a36ec9f9989090556ffe0adbe44dfb023d8a37f5c0d628fe32d8979fa1a` | [report](https://www.virustotal.com/gui/file/11ee5a36ec9f9989090556ffe0adbe44dfb023d8a37f5c0d628fe32d8979fa1a) |
 
 `injector.exe`, `InHeatMod.dll` and `SpdhMod.dll` are also attached to the release as separate files. Scanners see them directly that way, instead of inside the installer's compressed archive. `SHA256SUMS.txt` on the release holds the same hashes.
 
 To check a file, run this in PowerShell and compare the hash with the table:
 
 ```powershell
-Get-FileHash .\ModDeck-Setup-0.3.3.exe -Algorithm SHA256
+Get-FileHash .\ModDeck-Setup-0.3.4.exe -Algorithm SHA256
 ```
 
 You can also look inside the installer without running it. Open it in 7-Zip, then open `$PLUGINSDIR\app-64.7z`; the program files are in that archive. To read the app's JavaScript, unpack `resources\app.asar`:
@@ -48,15 +48,20 @@ npx @electron/asar extract app.asar app-src
 - **`InHeatMod.dll`**: it hooks Direct3D `Present` with MinHook to draw its menu, as overlays do. Heuristic scanners sometimes flag hooking libraries.
 - **`SpdhMod.dll`**: it draws its menu the same way. It also overwrites the first bytes of five of the game's own compiled C# methods with a jump into the mod, so the mod's code runs on the game's main thread ([`native/spdh/src/jithook.cpp`](native/spdh/src/jithook.cpp)). This happens only inside the game's process, but changing code in memory (`VirtualProtect` with execute rights) is a pattern heuristic scanners watch for.
 
-### Changes since v0.3.2
-- **`injector.exe` has a new `windows` command** ([`native/injector/injector.cpp`](native/injector/injector.cpp), `Windows()`). It finds processes by name with a Toolhelp snapshot and lists the titles of their visible top-level windows with `EnumWindows` and `GetWindowTextW`. It doesn't open those processes or read their memory. The app runs it only as `injector.exe windows --process steamwebhelper.exe`, and only while Steam is waiting for the player during a launch that ModDeck started. The injection code is unchanged.
-- **Cancelled Steam launches.** While ModDeck waits for a Steam game it started, it reads the new lines of Steam's log (`<Steam folder>\logs\console_log.txt`) once a second. When Steam's launch window (for example "choose a launch option") closes and Steam doesn't go on with the launch, ModDeck stops waiting ([`src/main/steamLaunch.ts`](src/main/steamLaunch.ts)). It writes nothing and sends nothing anywhere. The load panel also has a Cancel button.
-- **Games that aren't installed** now show in the Supported tab, with artwork from the Steam hosts already listed under [Network](#network) ([`src/renderer/src/state/library.tsx`](src/renderer/src/state/library.tsx)). Their page has a button that opens the game in the Steam client (`steam://store/<app id>`).
-- No new network hosts, files or permissions. `InHeatMod.dll` and `SpdhMod.dll` were rebuilt from unchanged source (`git diff v0.3.2 v0.3.3 -- native/in-heat native/spdh mods/` is empty). Their hashes still changed, because MSVC writes timestamps into its output.
+### Changes since v0.3.3
+- **Artwork for games Steam hasn't cached.** When neither Steam's local library cache nor ModDeck's own cache has a game's artwork, ModDeck downloads it from Steam's CDN, as before. Newer games keep their artwork in folders with hashed names, so the fixed file names return 404. ModDeck then asks Steam's store API for the file names (`api.steampowered.com/IStoreBrowseService/GetItems/v1`, sending only the game's Steam app id) and downloads those files from the same CDN ([`src/main/media.ts`](src/main/media.ts)). The images are saved in `%APPDATA%\ModDeck\art-cache\`, as before.
+- **Interface fixes** in [`src/renderer/`](src/renderer/): every color theme now applies to all panels, a game without artwork gets a small letter icon in the sidebar, the home page card shows the game's name when Steam has no logo, empty lists say why, and "1 game" is no longer "1 games".
+- **Network list completed.** [Network](#network) now names `shared.steamstatic.com` (Steam's CDN redirects artwork downloads there) and `shared.akamai.steamstatic.com` (thumbnails in the mod request search). ModDeck has used both since v0.2.0; they were missing from the list.
+- No new files or permissions. `injector.exe`, `InHeatMod.dll` and `SpdhMod.dll` were rebuilt from unchanged source (`git diff v0.3.3 v0.3.4 -- native/ mods/` is empty). Their hashes still changed, because MSVC writes timestamps into its output.
 
 ### Older releases
 | Release | File | SHA-256 |
 |---|---|---|
+| [v0.3.3](https://github.com/DoctorL1n/ModDeck/releases/tag/v0.3.3) | `ModDeck-Setup-0.3.3.exe` | [`de05cce745c5c8fd9b56ab26330a04b18ce5a2d64ccf06b29c74b3a7af057ebc`](https://www.virustotal.com/gui/file/de05cce745c5c8fd9b56ab26330a04b18ce5a2d64ccf06b29c74b3a7af057ebc) |
+| v0.3.3 | `injector.exe` | [`8fc3b9a4609522e4218bb9558de0643b793255343ce5932c540424a99c919e72`](https://www.virustotal.com/gui/file/8fc3b9a4609522e4218bb9558de0643b793255343ce5932c540424a99c919e72) |
+| v0.3.3 | `InHeatMod.dll` | [`fa09acaebf5d9c574343a442a7f317a101dabb335ab186ab8ebff2de240b7ffa`](https://www.virustotal.com/gui/file/fa09acaebf5d9c574343a442a7f317a101dabb335ab186ab8ebff2de240b7ffa) |
+| v0.3.3 | `SpdhMod.dll` | [`2ae40b13bb820286907c94a68dc4e27319f495c99282493cd88672bcb367f513`](https://www.virustotal.com/gui/file/2ae40b13bb820286907c94a68dc4e27319f495c99282493cd88672bcb367f513) |
+| v0.3.3 | `ModDeck.exe` | [`b6417181d94b8695eb5deeb9bb1806ac5217a6829f0746af36b99e753fb5a300`](https://www.virustotal.com/gui/file/b6417181d94b8695eb5deeb9bb1806ac5217a6829f0746af36b99e753fb5a300) |
 | [v0.3.2](https://github.com/DoctorL1n/ModDeck/releases/tag/v0.3.2) | `ModDeck-Setup-0.3.2.exe` | [`5546470cb9d5ee0a2f63a3a0864fc894b9ef2458c6751e369233428726b17370`](https://www.virustotal.com/gui/file/5546470cb9d5ee0a2f63a3a0864fc894b9ef2458c6751e369233428726b17370) |
 | v0.3.2 | `injector.exe` | [`b2ab9243c0d558dddcc0f96ba7b7acfa6389d07d6c0f79c52b7f45d508697dd3`](https://www.virustotal.com/gui/file/b2ab9243c0d558dddcc0f96ba7b7acfa6389d07d6c0f79c52b7f45d508697dd3) |
 | v0.3.2 | `InHeatMod.dll` | [`deb9eabc196f486e228b5fe7e76acd1c15f5d7caa90f1578c71f0629d52eb275`](https://www.virustotal.com/gui/file/deb9eabc196f486e228b5fe7e76acd1c15f5d7caa90f1578c71f0629d52eb275) |
@@ -112,7 +117,7 @@ Select-String -Path native\injector\injector.cpp -Pattern 'OpenProcess|VirtualAl
 ```
 
 ## Files ModDeck writes
-- App settings and login session: `%APPDATA%\ModDeck\` (Electron's user data folder).
+- App settings, login session and downloaded game artwork (`art-cache\`): `%APPDATA%\ModDeck\` (Electron's user data folder).
 - Mod logs and settings: `%LOCALAPPDATA%\ModDeck\InHeatMod\InHeatMod.log` and `%LOCALAPPDATA%\ModDeck\SpdhMod\SpdhMod.log`, each with a `settings.ini`.
 - Graphics API note for the app: `%LOCALAPPDATA%\ModDeck\status\<process id>.json`.
 - Downloaded updates: `%TEMP%\moddeck-update\`.
@@ -127,7 +132,7 @@ There's no tracking or analytics. Only the Electron app uses the network:
 | `*.supabase.co` | Optional Discord login, mod status, bug reports, mod requests, and (v0.3.0+) the list of mod releases and news |
 | `discord.com` | Discord's login page. It opens in the user's web browser, only when they click "Sign in" |
 | `cdn.discordapp.com` | Discord avatars of signed-in users |
-| `api.steampowered.com`, `store.steampowered.com`, `shared.cloudflare.steamstatic.com` | Game names, artwork and store search |
+| `api.steampowered.com`, `store.steampowered.com`, `shared.cloudflare.steamstatic.com`, `shared.steamstatic.com`, `shared.akamai.steamstatic.com` | Game names, artwork and store search |
 | `github.com/DoctorL1n/ModDeck/releases` | Update check and download |
 | `github.com/DoctorL1n/ModDeck-mods/releases`, `objects.githubusercontent.com`, `release-assets.githubusercontent.com` | Signed mod updates (v0.3.0+), only when a newer mod release is published and the user loads that mod |
 | `127.0.0.1:47321` | Local redirect target for the Discord login, open only while a login is in progress |
@@ -141,7 +146,7 @@ Requirements:
 ```powershell
 git clone https://github.com/DoctorL1n/ModDeck
 cd ModDeck
-git checkout v0.3.3
+git checkout v0.3.4
 npm ci
 npm run dist
 ```

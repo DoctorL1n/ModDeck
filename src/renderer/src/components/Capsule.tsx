@@ -71,8 +71,13 @@ export function FeaturedCard({ entry }: { entry: Entry }): React.JSX.Element {
       onClick={() => openGame(game.id)}
     >
       <div className="featured-art">
-        <Art src={game.art.hero ?? game.art.header} title={game.name} className="bg" />
-        {game.art.logo && logoOk && <img className="featured-logo" src={game.art.logo} alt="" onError={() => setLogoOk(false)} draggable={false} />}
+        <Art src={game.art.hero ?? game.art.header} title={game.name} showTitle={false} className="bg" />
+        {game.art.logo && logoOk ? (
+          <img className="featured-logo" src={game.art.logo} alt="" onError={() => setLogoOk(false)} draggable={false} />
+        ) : (
+          // Newer Steam games have no logo on Steam's CDN: show the name instead.
+          <div className="featured-name">{game.name}</div>
+        )}
       </div>
       <div className="featured-bar">
         <LoadButton entry={entry} variant="square" />

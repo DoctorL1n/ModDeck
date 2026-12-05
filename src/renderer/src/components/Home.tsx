@@ -2,7 +2,7 @@ import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } fro
 import { AnimatePresence, motion } from 'motion/react'
 import { ChevronLeft, ChevronRight } from 'lucide-react'
 import { Capsule, FeaturedCard } from './Capsule'
-import { useLibrary, type Entry } from '../state/library'
+import { noUnsupportedText, useLibrary, type Entry } from '../state/library'
 
 function Shelf({ title, subtitle, count, children }: { title: string; subtitle: string; count: number; children: ReactNode }): React.JSX.Element {
   const track = useRef<HTMLDivElement>(null)
@@ -94,6 +94,7 @@ export function Home(): React.JSX.Element {
       </Shelf>
 
       <Shelf title="Unsupported" subtitle="No mod yet - these could get one later" count={lib.unsupported.length}>
+        {lib.unsupported.length === 0 && <div className="shelf-empty">{noUnsupportedText(lib.scan)}</div>}
         {lib.unsupported.map((e, i) => (
           <Capsule key={e.game.id} entry={e} index={i} />
         ))}
@@ -135,6 +136,15 @@ export function Home(): React.JSX.Element {
             ))}
           </AnimatePresence>
         </motion.div>
+        {all.length === 0 && (
+          <div className="grid-empty">
+            {filter === 'unsupported'
+              ? noUnsupportedText(lib.scan)
+              : filter === 'supported'
+                ? 'There are no mods yet.'
+                : "ModDeck didn't find any games on this PC."}
+          </div>
+        )}
       </section>
     </div>
   )

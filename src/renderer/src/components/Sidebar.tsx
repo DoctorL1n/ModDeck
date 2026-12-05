@@ -3,7 +3,7 @@ import { AnimatePresence, motion } from 'motion/react'
 import { Download, FileText, HardDrive, LayoutGrid, RefreshCw, Search, ShieldAlert } from 'lucide-react'
 import { Art } from './Brand'
 import { openWhatsNew } from './WhatsNew'
-import { useLibrary } from '../state/library'
+import { noUnsupportedText, useLibrary } from '../state/library'
 import { useNav, type SideTab } from '../state/nav'
 import { useOnline } from '../state/online'
 import { modHealth } from '../lib/health'
@@ -84,7 +84,7 @@ export function Sidebar(): React.JSX.Element {
               ? 'No games match your search.'
               : nav.sideTab === 'supported'
                 ? 'There are no mods yet.'
-                : 'Every installed game has a mod!'}
+                : noUnsupportedText(lib.scan)}
           </div>
         )}
       </div>
@@ -92,7 +92,7 @@ export function Sidebar(): React.JSX.Element {
       <div className="side-footer">
         <span className="info" title={lib.scan?.drives.join(', ')}>
           <HardDrive size={14} />
-          {lib.scan ? `${lib.scan.drives.join(' ')} · ${lib.scan.games.length} games` : 'Scanning…'}
+          {lib.scan ? `${lib.scan.drives.join(' ')} · ${lib.scan.games.length} ${lib.scan.games.length === 1 ? 'game' : 'games'}` : 'Scanning…'}
         </span>
         <button className="icon-btn" title="Changelog: what's new in ModDeck" onClick={openWhatsNew}>
           <FileText size={15} />

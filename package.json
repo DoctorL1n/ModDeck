@@ -1,7 +1,7 @@
 {
   "name": "moddeck",
   "productName": "ModDeck",
-  "version": "0.3.3",
+  "version": "0.3.4",
   "description": "ModDeck - game mod loader",
   "main": "./out/main/index.js",
   "private": true,

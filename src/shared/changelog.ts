@@ -11,6 +11,19 @@ export interface AppChangelogEntry {
 
 export const APP_CHANGELOG: AppChangelogEntry[] = [
   {
+    version: '0.3.4',
+    date: '2026-12-05',
+    headline: 'Artwork for every game, and themes that color the whole app.',
+    notes: [
+      "Newer games, like Sex-Pop Demon Hunters, now show their artwork on every PC, also when they aren't installed.",
+      'A game without artwork now gets a small letter icon in the sidebar instead of a wide block.',
+      "When Steam has no logo for a game, the big card on the home page shows the game's name instead.",
+      'Every theme now colors the whole app, including the bar under the big game card, the bar with the Load button on game pages, menus and notifications.',
+      'An empty Unsupported list now says why: every game ModDeck found has a mod, or it found no games at all.',
+      'With one game found, ModDeck now says "1 game" instead of "1 games".'
+    ]
+  },
+  {
     version: '0.3.3',
     date: '2026-12-05',
     headline: 'See every game with a mod, and cancel a launch any time.',

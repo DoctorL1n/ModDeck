@@ -436,7 +436,7 @@ img {
   top: calc(100% + 10px);
   width: 270px;
   padding: 8px;
-  background: rgba(22, 27, 37, 0.97);
+  background: color-mix(in srgb, var(--bg-2) 97%, transparent);
   backdrop-filter: blur(16px);
   border: 1px solid var(--line-2);
   border-radius: 12px;
@@ -733,6 +733,13 @@ img {
   color: rgba(255, 255, 255, 0.92);
   text-shadow: 0 2px 10px rgba(0, 0, 0, 0.5);
 }
+/* A sidebar icon without artwork stays icon-sized and shows the game's first letter. */
+.side-icon.art-fallback {
+  width: 24px;
+  height: 24px;
+  padding: 0;
+  font-size: 11px;
+}
 
 /* ---------- home + shelves ---------- */
 .home {
@@ -986,13 +993,28 @@ img {
   object-fit: contain;
   filter: drop-shadow(0 4px 12px rgba(0, 0, 0, 0.7));
 }
+.featured-name {
+  position: absolute;
+  left: 16px;
+  right: 16px;
+  bottom: 14px;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+  font-size: 24px;
+  font-weight: 800;
+  line-height: 1.15;
+  color: #fff;
+  text-shadow: 0 2px 14px rgba(0, 0, 0, 0.85);
+}
 .featured-bar {
   display: flex;
   align-items: center;
   gap: 16px;
   height: 92px;
   padding: 0 14px;
-  background: linear-gradient(180deg, rgba(44, 50, 64, 0.95), rgba(30, 35, 46, 0.98));
+  background: linear-gradient(180deg, color-mix(in srgb, color-mix(in srgb, var(--bg-4), #fff 3%) 95%, transparent), color-mix(in srgb, var(--bg-3) 98%, transparent));
 }
 .featured-meta {
   display: flex;
@@ -1057,6 +1079,13 @@ img {
 }
 .grid .capsule {
   width: 100%;
+}
+.grid-empty {
+  padding: 28px 16px;
+  border-radius: 8px;
+  border: 1px dashed var(--line-2);
+  text-align: center;
+  color: var(--text-2);
 }
 
 /* ---------- load button ---------- */
@@ -1190,8 +1219,8 @@ img {
   position: absolute;
   inset: 0;
   background:
-    linear-gradient(180deg, rgba(11, 14, 20, 0.15) 0%, transparent 35%, rgba(16, 20, 28, 0.85) 82%, var(--bg-1) 100%),
-    linear-gradient(90deg, rgba(11, 14, 20, 0.55), transparent 55%);
+    linear-gradient(180deg, color-mix(in srgb, var(--bg-0) 15%, transparent) 0%, transparent 35%, color-mix(in srgb, var(--bg-1) 85%, transparent) 82%, var(--bg-1) 100%),
+    linear-gradient(90deg, color-mix(in srgb, var(--bg-0) 55%, transparent), transparent 55%);
   pointer-events: none;
 }
 .gp-back {
@@ -1272,7 +1301,7 @@ img {
   gap: 14px 28px;
   padding: 16px 20px;
   border-radius: 12px;
-  background: rgba(22, 27, 37, 0.88);
+  background: color-mix(in srgb, var(--bg-2) 88%, transparent);
   backdrop-filter: blur(18px);
   border: 1px solid var(--line);
   box-shadow: var(--shadow-1);
@@ -1873,7 +1902,7 @@ img {
   gap: 12px;
   padding: 14px 16px;
   border-radius: 12px;
-  background: rgba(29, 35, 48, 0.97);
+  background: color-mix(in srgb, var(--bg-3) 97%, transparent);
   backdrop-filter: blur(14px);
   border: 1px solid var(--line-2);
   box-shadow: var(--shadow-2);
@@ -2366,7 +2395,7 @@ img {
   right: 8px;
   padding: 3px 8px;
   border-radius: 6px;
-  background: rgba(11, 14, 20, 0.78);
+  background: color-mix(in srgb, var(--bg-0) 78%, transparent);
   backdrop-filter: blur(6px);
   font-size: 11px;
   font-weight: 600;
@@ -2446,8 +2475,8 @@ img {
   position: absolute;
   inset: 0;
   background:
-    linear-gradient(90deg, rgba(11, 14, 20, 0.55), transparent 65%),
-    linear-gradient(180deg, transparent 25%, rgba(11, 14, 20, 0.7) 62%, rgba(11, 14, 20, 0.96));
+    linear-gradient(90deg, color-mix(in srgb, var(--bg-0) 55%, transparent), transparent 65%),
+    linear-gradient(180deg, transparent 25%, color-mix(in srgb, var(--bg-0) 70%, transparent) 62%, color-mix(in srgb, var(--bg-0) 96%, transparent));
 }
 .req-hero-text {
   position: absolute;
@@ -2644,7 +2673,7 @@ img {
   padding: 14px 16px;
   border-radius: 14px;
   border: 1px solid var(--line-2);
-  background: rgba(22, 27, 37, 0.72);
+  background: color-mix(in srgb, var(--bg-2) 72%, transparent);
   backdrop-filter: blur(14px);
   text-align: left;
   cursor: pointer;
@@ -2656,7 +2685,7 @@ img {
 }
 .welcome-option:hover:not(:disabled) {
   transform: translateY(-1px);
-  background: rgba(29, 35, 48, 0.85);
+  background: color-mix(in srgb, var(--bg-3) 85%, transparent);
 }
 .welcome-option:active:not(:disabled) {
   transform: scale(0.985);

@@ -26,6 +26,10 @@ interface LibraryState {
 const LibraryCtx = createContext<LibraryState | null>(null)
 export const useLibrary = (): LibraryState => useContext(LibraryCtx)!
 
+/** What an empty Unsupported list says: every game found has a mod, or ModDeck found no games at all. */
+export const noUnsupportedText = (scan: ScanResult | null): string =>
+  scan?.games.length ? 'Every game ModDeck found on this PC has a mod.' : "ModDeck didn't find any games on this PC."
+
 const byRecent = (a: Entry, b: Entry): number =>
   (b.game.lastPlayed ?? 0) - (a.game.lastPlayed ?? 0) || a.game.name.localeCompare(b.game.name)
 

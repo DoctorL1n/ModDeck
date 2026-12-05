@@ -61,7 +61,7 @@ There is no tracking or analytics. The app talks to:
 |---|---|
 | Supabase (`*.supabase.co`) | Discord login, mod status, bug reports and mod requests. Only the public "publishable" key is in the app; database rules limit what each user can read and write. |
 | Discord (through Supabase) | Optional login with Discord's standard scopes. The login page opens in your web browser. Supabase stores your Discord name, avatar and email; ModDeck only shows the name and avatar (loaded from `cdn.discordapp.com`). |
-| Steam Web API and Steam CDN (`api.steampowered.com`, `store.steampowered.com`, `shared.cloudflare.steamstatic.com`) | Game names, artwork and store search |
+| Steam Web API and Steam CDN (`api.steampowered.com`, `store.steampowered.com`, `shared.cloudflare.steamstatic.com`, `shared.steamstatic.com`, `shared.akamai.steamstatic.com`) | Game names, artwork and store search |
 | GitHub Releases (`github.com/DoctorL1n/ModDeck`) | Update checks: reads `latest.yml` and downloads a newer installer, which is verified with SHA-512 before it runs |
 | GitHub Releases (`github.com/DoctorL1n/ModDeck-mods`) | From v0.3.0: newer versions of a mod DLL, downloaded the first time that version is loaded. See [Mod updates](#mod-updates-from-v030). |
 | `127.0.0.1:47321` (your own PC) | Receives the Discord login redirect, only while a login is in progress |
@@ -99,7 +99,7 @@ MSVC and Electron builds embed timestamps, so a rebuild won't be byte-for-byte i
 Each release lists SHA-256 hashes of its files. To check a download:
 
 ```powershell
-Get-FileHash .\ModDeck-Setup-0.3.3.exe -Algorithm SHA256
+Get-FileHash .\ModDeck-Setup-0.3.4.exe -Algorithm SHA256
 ```
 
 You can also upload the file to https://www.virustotal.com and compare the result with the report linked on the release.

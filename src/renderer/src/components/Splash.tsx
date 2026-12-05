@@ -87,7 +87,7 @@ export function Splash({ progress, error, onRetry, update, onSkipUpdate }: Props
           ) : update?.phase === 'installing' ? (
             <p className="splash-found">ModDeck restarts by itself in a moment</p>
           ) : (
-            <p className="splash-found">{progress?.phase === 'done' ? 'Opening your library' : `${progress?.found ?? 0} games found`}</p>
+            <p className="splash-found">{progress?.phase === 'done' ? 'Opening your library' : `${progress?.found ?? 0} ${progress?.found === 1 ? 'game' : 'games'} found`}</p>
           )}
         </>
       )}
