@@ -40,7 +40,7 @@ export function ReportDialog({ open, onClose, entry }: { open: boolean; onClose(
 
   if (!mod) return <></>
   const onlineMod = online.mods[mod.id]
-  const health = modHealth(mod, game, onlineMod)
+  const health = modHealth(mod, game, onlineMod, online.modsLoaded)
   const modVersion = onlineMod?.mod_version ?? mod.version
   const features = mod.tabs.flatMap((t) => t.features.map((f) => `${t.tab} › ${f.name}`))
 

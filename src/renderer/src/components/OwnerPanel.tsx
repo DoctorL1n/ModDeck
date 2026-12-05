@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { AnimatePresence, motion } from 'motion/react'
-import { ChevronDown, Download, ExternalLink, Flame, Loader2, Lock, MessageSquareReply, RefreshCw, Save, ShieldCheck, Trash2 } from 'lucide-react'
+import { ChevronDown, Download, ExternalLink, Eye, Flame, Loader2, Lock, MessageSquareReply, RefreshCw, Save, ShieldCheck, Trash2 } from 'lucide-react'
 import type { AppReport, ModManifest, ModRequest, ModRequestVote, ModStatus, OnlineMod, Report, ReportStatus, RequestStatus } from '@shared/types'
 import { Art, Avatar } from './Brand'
 import { CATEGORIES } from './ReportDialog'
@@ -69,8 +69,17 @@ function ModEditor({ mod, row, installedBuild }: { mod: ModManifest; row?: Onlin
           {!row && <span className="role-badge">Not published yet</span>}
           {row && <span className="muted" style={{ fontSize: 12, fontWeight: 400 }}>updated {timeAgo(row.updated_at)}</span>}
         </div>
+        {!row && (
+          <div className="callout gray modrow-note">
+            <Eye size={16} />
+            <span>
+              No status is published for this mod yet, so players see <b>Status not set</b> and anyone can load it (ModDeck 0.3.1 and older show <b>Working</b>). The status
+              picked below is only a draft until you click <b>Publish mod status</b>.
+            </span>
+          </div>
+        )}
         <div className="field">
-          <label>Status (everyone sees this)</label>
+          <label>{row ? 'Status (everyone sees this)' : 'Status to publish'}</label>
           <div className="status-seg">
             {MOD_STATUSES.map((s) => (
               <button

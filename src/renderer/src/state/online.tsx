@@ -37,6 +37,8 @@ interface OnlineState {
   /** The owner's public profile, shown as the mod author. */
   author: AuthorProfile | null
   mods: Record<string, OnlineMod>
+  /** True once the mod statuses were read from the server. A mod with no row then has no status published yet. */
+  modsLoaded: boolean
   loginPending: boolean
   login(): Promise<void>
   /** Stops waiting for the browser login (the player closed it or changed their mind). */
@@ -77,6 +79,7 @@ export function OnlineProvider({ children }: { children: ReactNode }): React.JSX
   const [profile, setProfile] = useState<Profile | null>(null)
   const [author, setAuthor] = useState<AuthorProfile | null>(null)
   const [mods, setMods] = useState<Record<string, OnlineMod>>({})
+  const [modsLoaded, setModsLoaded] = useState(false)
   const [loginPending, setLoginPending] = useState(false)
   const [openReportCount, setOpenReportCount] = useState(0)
   const [reportsVersion, setReportsVersion] = useState(0)
@@ -137,7 +140,10 @@ export function OnlineProvider({ children }: { children: ReactNode }): React.JSX
       sb.from('mods').select('*'),
       sb.from('profiles').select('id,username,display_name,avatar_url').eq('role', 'owner').order('created_at').limit(1).maybeSingle()
     ]).then(([modsRes, ownerRes]) => {
-      if (modsRes.data) setMods(Object.fromEntries((modsRes.data as OnlineMod[]).map((m) => [m.id, m])))
+      if (modsRes.data) {
+        setMods(Object.fromEntries((modsRes.data as OnlineMod[]).map((m) => [m.id, m])))
+        setModsLoaded(true)
+      }
       setAuthor((ownerRes.data as AuthorProfile | null) ?? null)
     })
     const channel = sb
@@ -334,6 +340,7 @@ export function OnlineProvider({ children }: { children: ReactNode }): React.JSX
       isOwner,
       author,
       mods,
+      modsLoaded,
       loginPending,
       login,
       cancelLogin,
@@ -362,6 +369,7 @@ export function OnlineProvider({ children }: { children: ReactNode }): React.JSX
       isOwner,
       author,
       mods,
+      modsLoaded,
       loginPending,
       login,
       logout,

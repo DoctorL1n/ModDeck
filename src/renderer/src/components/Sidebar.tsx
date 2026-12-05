@@ -53,7 +53,7 @@ export function Sidebar(): React.JSX.Element {
       <div className="side-list">
         <AnimatePresence mode="popLayout" initial={false}>
           {list.map((e, i) => {
-            const health = e.mod ? modHealth(e.mod, e.game, online.mods[e.mod.id]) : null
+            const health = e.mod ? modHealth(e.mod, e.game, online.mods[e.mod.id], online.modsLoaded) : null
             return (
               <motion.button
                 layout

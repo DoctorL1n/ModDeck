@@ -1242,8 +1242,9 @@ img {
   z-index: 3;
   margin: -14px 32px 0;
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
-  gap: 28px;
+  gap: 14px 28px;
   padding: 16px 20px;
   border-radius: 12px;
   background: rgba(22, 27, 37, 0.88);
@@ -1255,7 +1256,7 @@ img {
   display: flex;
   flex-direction: column;
   gap: 5px;
-  min-width: 0;
+  flex-shrink: 0;
 }
 .stat-k {
   font-size: 11px;
@@ -1951,6 +1952,9 @@ img {
   margin-bottom: 14px;
   font-size: 15px;
   font-weight: 700;
+}
+.modrow-note {
+  margin-bottom: 14px;
 }
 .status-seg {
   display: flex;

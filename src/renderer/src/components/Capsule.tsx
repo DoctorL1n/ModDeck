@@ -15,7 +15,7 @@ export function Capsule({ entry, index = 0 }: { entry: Entry; index?: number }):
   const { openGame } = useNav()
   const online = useOnline()
   const { game, mod } = entry
-  const health = mod ? modHealth(mod, game, online.mods[mod.id]) : null
+  const health = mod ? modHealth(mod, game, online.mods[mod.id], online.modsLoaded) : null
 
   return (
     <motion.div
@@ -52,7 +52,7 @@ export function FeaturedCard({ entry }: { entry: Entry }): React.JSX.Element {
   const { openGame } = useNav()
   const online = useOnline()
   const { game, mod } = entry
-  const health = mod ? modHealth(mod, game, online.mods[mod.id]) : null
+  const health = mod ? modHealth(mod, game, online.mods[mod.id], online.modsLoaded) : null
   const [logoOk, setLogoOk] = useState(true)
 
   return (

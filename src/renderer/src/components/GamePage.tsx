@@ -341,7 +341,7 @@ export function GamePage({ id }: { id: string }): React.JSX.Element {
   const { game, mod } = entry
   const details = game.appId ? lib.details[game.appId] : undefined
   const onlineMod = mod ? online.mods[mod.id] : undefined
-  const health = mod ? modHealth(mod, game, onlineMod) : null
+  const health = mod ? modHealth(mod, game, onlineMod, online.modsLoaded) : null
   const proc = mod ? statuses[mod.id] : undefined
   // Testing/Broken mods: only the owner can load them.
   const block = mod ? loadBlock(onlineMod, online.isOwner) : null

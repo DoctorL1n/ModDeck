@@ -11,6 +11,16 @@ export interface AppChangelogEntry {
 
 export const APP_CHANGELOG: AppChangelogEntry[] = [
   {
+    version: '0.3.2',
+    date: '2026-12-05',
+    headline: 'Clearer mod status.',
+    notes: [
+      'A mod whose author hasn\'t set a status yet now says "Status not set" instead of "Working". You can still load it. Please report anything that breaks.',
+      "If ModDeck can't reach the server, it can't check the status, so mods show as Working, as before.",
+      'On a game page, the mod status, the build numbers and the buttons no longer run into each other in a small window.'
+    ]
+  },
+  {
     version: '0.3.1',
     date: '2026-12-05',
     headline: 'Settings, with six color themes.',

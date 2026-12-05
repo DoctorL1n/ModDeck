@@ -12,8 +12,12 @@ export interface Health {
   buildMatches?: boolean
 }
 
-/** Combines the owner-set online status, whether the DLL exists, and the installed game build. */
-export function modHealth(mod: ModManifest, game: Game, online?: OnlineMod): Health {
+/**
+ * Combines the owner-set online status, whether the DLL exists, and the installed game build.
+ * `statusesLoaded`: the statuses were read from the server, so a missing `online` row means the author
+ * hasn't published a status for this mod yet (rather than ModDeck being offline).
+ */
+export function modHealth(mod: ModManifest, game: Game, online?: OnlineMod, statusesLoaded = false): Health {
   const supportedBuild = online?.supported_build || mod.supportedBuild
   const buildMatches = supportedBuild && game.buildId ? supportedBuild === game.buildId : undefined
   const base = { supportedBuild, buildMatches }
@@ -38,12 +42,15 @@ export function modHealth(mod: ModManifest, game: Game, online?: OnlineMod): Hea
   if (online?.status === 'testing') {
     return { ...base, tone: 'blue', label: 'Testing', detail: 'This version is in testing. Please report anything that breaks.' }
   }
-  return {
-    ...base,
-    tone: 'green',
-    label: 'Working',
-    detail: online ? 'Up to date with your game version.' : 'Up to date with your game version.'
+  if (!online && statusesLoaded) {
+    return {
+      ...base,
+      tone: 'gray',
+      label: 'Status not set',
+      detail: "The mod author hasn't marked this mod as working yet. You can still load it. Please report anything that breaks."
+    }
   }
+  return { ...base, tone: 'green', label: 'Working', detail: 'Up to date with your game version.' }
 }
 
 export interface LoadBlock {

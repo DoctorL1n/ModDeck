@@ -90,7 +90,7 @@ MSVC and Electron builds embed timestamps, so a rebuild won't be byte-for-byte i
 Each release lists SHA-256 hashes of its files. To check a download:
 
 ```powershell
-Get-FileHash .\ModDeck-Setup-0.3.1.exe -Algorithm SHA256
+Get-FileHash .\ModDeck-Setup-0.3.2.exe -Algorithm SHA256
 ```
 
 You can also upload the file to https://www.virustotal.com and compare the result with the report linked on the release.
