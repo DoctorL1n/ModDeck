@@ -7,7 +7,9 @@ import type { LoadResult, ProcessStatus } from '@shared/types'
 import { findGame, getLastScan, scanAll } from './scanner'
 import { registerMediaProtocol } from './media'
 import { getSteamDetails } from './metadata'
-import { getMod, loadMods } from './mods'
+import { getMod, loadMods, prepareRemoteMod, updateDownloadedMods } from './mods'
+import { getRemoteState, notifyModsChanged, onRemoteState, startRemoteSync, syncCatalog } from './remote/catalog'
+import { checkReleaseJson } from './remote/check'
 import { getProcessStatus, loadMod } from './injector'
 import { beginAuth } from './auth'
 import { searchSteam } from './steamSearch'
@@ -99,7 +101,15 @@ function registerIpc(): void {
     if (!mod) return { ok: false, code: 'UNKNOWN_MOD', message: 'Unknown mod.' }
     const game = getLastScan()?.games.find((g) => modMatchesGame(mod, g))
     if (!game) return { ok: false, code: 'GAME_NOT_FOUND', message: `${mod.game.name} wasn't found on this PC.` }
-    return loadMod(mod, game, (p) => event.sender.send(IPC.modLoadProgress, p))
+    const prepare =
+      mod.source === 'remote'
+        ? async (say: (message: string) => void) => {
+            const ready = await prepareRemoteMod(mod, say)
+            if (mod.download) notifyModsChanged()
+            return ready
+          }
+        : undefined
+    return loadMod(mod, game, (p) => event.sender.send(IPC.modLoadProgress, p), prepare)
   })
 
   ipcMain.handle(IPC.modStatus, async (_event, modId: unknown): Promise<ProcessStatus> => {
@@ -121,6 +131,11 @@ function registerIpc(): void {
   ipcMain.handle(IPC.updateDownload, () => downloadUpdate())
   ipcMain.handle(IPC.updateInstall, () => installUpdate())
   onUpdateState((s) => win?.webContents.send(IPC.updateEvent, s))
+
+  ipcMain.handle(IPC.remoteState, () => getRemoteState())
+  ipcMain.handle(IPC.remoteRefresh, () => syncCatalog())
+  ipcMain.handle(IPC.remoteCheckRelease, (_event, json: unknown) => checkReleaseJson(json))
+  onRemoteState((s) => win?.webContents.send(IPC.remoteEvent, s))
 
   ipcMain.handle(IPC.authBegin, () => {
     if (!win) throw new Error('No window')
@@ -149,6 +164,9 @@ if (!app.requestSingleInstanceLock()) {
     registerIpc()
     createWindow()
     void startUpdateCheck()
+    startRemoteSync(async () => {
+      if (await updateDownloadedMods()) notifyModsChanged()
+    })
   })
 
   app.on('window-all-closed', () => app.quit())

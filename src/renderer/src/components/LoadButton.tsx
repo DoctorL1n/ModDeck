@@ -6,9 +6,11 @@ import type { Entry } from '../state/library'
 import { useLoader } from '../state/loader'
 import { useOnline } from '../state/online'
 import { loadBlock } from '../lib/health'
+import { formatBytes } from '../lib/format'
 
 const STEP_LABEL: Partial<Record<LoadStep, string>> = {
   checking: 'CHECKING…',
+  downloading: 'DOWNLOADING…',
   launching: 'STARTING GAME…',
   'waiting-process': 'WAITING FOR GAME…',
   'waiting-init': 'GAME LOADING…',
@@ -46,7 +48,8 @@ export function useLoadButtonState(entry: Entry): { kind: Kind; label: string; I
   if (ps?.modLoaded) return { kind: 'loaded', label: 'LOADED', Icon: Check, hint: `Running. Press ${mod.hotkey ?? 'INSERT'} in-game.` }
   const block = loadBlock(online.mods[mod.id], online.isOwner)
   if (block) return { kind: 'disabled', label: block.label, Icon: block.status === 'testing' ? FlaskConical : Ban, hint: block.detail }
-  return { kind: 'idle', label: 'LOAD MOD', Icon: Play, hint: ps?.running ? 'Game is running - inject now.' : 'Starts the game and loads the mod.' }
+  const download = mod.download ? `Downloads the mod (${formatBytes(mod.download.size)}) first. ` : ''
+  return { kind: 'idle', label: 'LOAD MOD', Icon: Play, hint: download + (ps?.running ? 'Game is running - inject now.' : 'Starts the game and loads the mod.') }
 }
 
 export function LoadButton({ entry, variant = 'hero' }: { entry: Entry; variant?: Variant }): React.JSX.Element {

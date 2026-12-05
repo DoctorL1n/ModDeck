@@ -22,7 +22,7 @@ ModDeck loads mods into the game's process with the standard Windows **DLL injec
 3. `VirtualAllocEx` + `WriteProcessMemory`: writes the mod DLL's file path into the game.
 4. `CreateRemoteThread` → `LoadLibraryW`: the game loads the DLL from that path.
 
-Antivirus heuristics flag this API pattern, so `injector.exe` can show up as a generic "injector" or "hacktool" detection. That's a false positive: it only touches the game process the user chose, and only loads DLLs that ship with ModDeck.
+Antivirus heuristics flag this API pattern, so `injector.exe` can show up as a generic "injector" or "hacktool" detection. That's a false positive: it only touches the game process the user chose, and only loads DLLs that ship with ModDeck or signed mod updates from ModDeck's own GitHub repository (see below).
 
 ModDeck **refuses** games that have anti-cheat (VAC, EasyAntiCheat, BattlEye and others are detected in the install folder). It only loads mods into single-player games.
 
@@ -54,9 +54,20 @@ There is no tracking or analytics. The app talks to:
 | Discord (through Supabase) | Optional login with Discord's standard scopes. The login page opens in your web browser. Supabase stores your Discord name, avatar and email; ModDeck only shows the name and avatar (loaded from `cdn.discordapp.com`). |
 | Steam Web API and Steam CDN (`api.steampowered.com`, `store.steampowered.com`, `shared.cloudflare.steamstatic.com`) | Game names, artwork and store search |
 | GitHub Releases (`github.com/DoctorL1n/ModDeck`) | Update checks: reads `latest.yml` and downloads a newer installer, which is verified with SHA-512 before it runs |
+| GitHub Releases (`github.com/DoctorL1n/ModDeck-mods`) | From v0.3.0: newer versions of a mod DLL, downloaded the first time that version is loaded. See [Mod updates](#mod-updates-from-v030). |
 | `127.0.0.1:47321` (your own PC) | Receives the Discord login redirect, only while a login is in progress |
 
 To find games, ModDeck reads local launcher files: Steam `.acf` manifests, Epic and GOG install data, and folders on your drives. Steam app ids are sent to Steam's API to fetch names and artwork. Nothing about your games is sent to ModDeck's own server, except a mod request you send yourself, which holds just that game's name and Steam id.
+
+## Mod updates (from v0.3.0)
+A mod can get a new version without a new ModDeck installer:
+
+1. The owner builds the DLL and signs a record of it with an Ed25519 key that stays on the owner's PC. The record holds the version, the download URL, the file's size and SHA-256, and the mod's `mod.json`.
+2. The DLL goes on GitHub Releases in `DoctorL1n/ModDeck-mods`. The record and signature go in ModDeck's Supabase database, which only the owner can write to.
+3. ModDeck reads the list at startup, every 30 minutes and on Rescan. It ignores any record whose signature doesn't match the public key built into the app (`MOD_SIGNING_KEYS` in `src/shared/constants.ts`, fingerprint `821e ab8e 3df6 296f`).
+4. When you load that mod, ModDeck downloads the DLL once to `%LOCALAPPDATA%\ModDeck\mods\<id>\<version>\`, then checks its size and SHA-256 against the signed record. It checks the hash again before every load. A file that doesn't match is deleted and never loaded.
+
+The owner can also unpublish a version (players go back to the previous one) or revoke it (ModDeck refuses to load it, even if already downloaded). The full design is in [REMOTE-MODS.md](REMOTE-MODS.md).
 
 ## Building it yourself
 Requirements: Windows 10/11 x64, Node.js 22+, and Visual Studio 2022 Build Tools with "Desktop development with C++".

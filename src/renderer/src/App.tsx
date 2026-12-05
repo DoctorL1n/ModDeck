@@ -5,6 +5,7 @@ import { OnlineProvider, useOnline } from './state/online'
 import { RequestsProvider } from './state/requests'
 import { LibraryProvider, useLibrary } from './state/library'
 import { LoaderProvider } from './state/loader'
+import { RemoteProvider } from './state/remote'
 import { NavProvider, useNav } from './state/nav'
 import { Splash } from './components/Splash'
 import { WhatsNew } from './components/WhatsNew'
@@ -99,17 +100,19 @@ function Root(): React.JSX.Element {
 export default function App(): React.JSX.Element {
   return (
     <ToastProvider>
-      <OnlineProvider>
-        <RequestsProvider>
-          <LibraryProvider>
-            <LoaderProvider>
-              <NavProvider>
-                <Root />
-              </NavProvider>
-            </LoaderProvider>
-          </LibraryProvider>
-        </RequestsProvider>
-      </OnlineProvider>
+      <RemoteProvider>
+        <OnlineProvider>
+          <RequestsProvider>
+            <LibraryProvider>
+              <LoaderProvider>
+                <NavProvider>
+                  <Root />
+                </NavProvider>
+              </LoaderProvider>
+            </LibraryProvider>
+          </RequestsProvider>
+        </OnlineProvider>
+      </RemoteProvider>
     </ToastProvider>
   )
 }

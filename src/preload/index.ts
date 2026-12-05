@@ -1,6 +1,6 @@
 import { contextBridge, ipcRenderer, type IpcRendererEvent } from 'electron'
 import { IPC } from '@shared/constants'
-import type { AuthCallback, LoadProgress, ModDeckApi, ScanProgress, UpdateState } from '@shared/types'
+import type { AuthCallback, LoadProgress, ModDeckApi, RemoteState, ScanProgress, UpdateState } from '@shared/types'
 
 function listen<T>(channel: string, cb: (payload: T) => void): () => void {
   const handler = (_e: IpcRendererEvent, payload: T): void => cb(payload)
@@ -30,6 +30,12 @@ const api: ModDeckApi = {
   auth: {
     begin: () => ipcRenderer.invoke(IPC.authBegin),
     onCallback: (cb) => listen<AuthCallback>(IPC.authCallback, cb)
+  },
+  remote: {
+    state: () => ipcRenderer.invoke(IPC.remoteState),
+    onState: (cb) => listen<RemoteState>(IPC.remoteEvent, cb),
+    refresh: () => ipcRenderer.invoke(IPC.remoteRefresh),
+    checkRelease: (json) => ipcRenderer.invoke(IPC.remoteCheckRelease, json)
   }
 }
 

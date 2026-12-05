@@ -11,6 +11,18 @@ export interface AppChangelogEntry {
 
 export const APP_CHANGELOG: AppChangelogEntry[] = [
   {
+    version: '0.3.0',
+    date: '2026-12-05',
+    headline: 'Mods now update without a ModDeck update, and there is a news bell.',
+    notes: [
+      'When a mod gets a new version, ModDeck downloads it the first time you load that mod. You no longer have to wait for a new ModDeck installer.',
+      'Every downloaded mod is checked before it loads: it must be signed by the mod author and match that signature exactly, or ModDeck refuses it.',
+      'The game page shows when a download is needed and how big it is. The Load button shows the download progress.',
+      'New bell at the top: news and mod updates from the mod author, with a badge for anything you have not read yet.',
+      'ModDeck checks for mod updates and news when it starts, every 30 minutes and when you click Rescan. Offline, it keeps using the mods it already has.'
+    ]
+  },
+  {
     version: '0.2.2',
     date: '2026-12-04',
     headline: 'A new mod for Sex-Pop Demon Hunters.',

@@ -31,6 +31,11 @@ Development builds never install updates. While `UPDATE_FEED_URL` is empty, no c
 
 Every installed copy picks up the release the next time it starts.
 
+## Updating only a mod
+A new mod version doesn't need a ModDeck release. Sign it with `npm run publish-mod -- <mod id>`, attach the DLL to a release in `DoctorL1n/ModDeck-mods`, then import `release.json` in Owner Panel → Releases. The steps are in [REMOTE-MODS.md](REMOTE-MODS.md#publishing-a-mod-update).
+
+A ModDeck release still includes the latest mods in the installer, so new players don't have to download them.
+
 ## Testing the updater
 Point a development build at any folder that serves a `latest.yml` and an installer:
 

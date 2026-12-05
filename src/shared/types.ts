@@ -109,13 +109,21 @@ export interface ModManifest {
   hotkey?: string
   tabs: ModFeatureTab[]
   changelog?: ModChangelogEntry[]
+  /** Lowest ModDeck version this mod needs (remote releases; defaults to the first version that downloads mods). */
+  minAppVersion?: string
   /** Filled in by the main process. */
   dllPath: string
+  /** The mod can be loaded: its DLL is on disk, or (remote releases) it can be downloaded. */
   dllExists: boolean
+  /** Where the copy ModDeck uses comes from: the installer, or a signed release downloaded from GitHub. */
+  source?: 'bundled' | 'remote'
+  /** Set while a remote release isn't on this PC yet. It's downloaded when the player clicks Load. */
+  download?: { size: number }
 }
 
 export type LoadStep =
   | 'checking'
+  | 'downloading'
   | 'launching'
   | 'waiting-process'
   | 'waiting-init'
@@ -230,6 +238,99 @@ export interface ModDeckApi {
     begin(): Promise<string>
     onCallback(cb: (r: AuthCallback) => void): () => void
   }
+  /** Remote mod releases and news, synced from Supabase by the main process. */
+  remote: {
+    state(): Promise<RemoteState>
+    onState(cb: (s: RemoteState) => void): () => void
+    /** Checks now. ModDeck also checks at startup and every 30 minutes. */
+    refresh(): Promise<RemoteState>
+    /** Owner Panel: checks a release.json (signature, the file on GitHub, its SHA-256) before it's added. */
+    checkRelease(json: string): Promise<ReleaseCheck>
+  }
+}
+
+// ---- Remote mods and news ---------------------------------------------------
+
+export type ChangeType = 'new' | 'updated' | 'fixed'
+
+export interface NewsChange {
+  type: ChangeType
+  text: string
+}
+
+/** A published changelog entry (Supabase `changelog_entries`). `modId` null = news about ModDeck. */
+export interface NewsEntry {
+  id: number
+  modId: string | null
+  version: string | null
+  title: string
+  summary: string | null
+  changes: NewsChange[]
+  publishedAt: string
+}
+
+/**
+ * Sync with Supabase. disabled = online features not configured; offline = the last check failed,
+ * so ModDeck uses what it downloaded before.
+ */
+export type RemotePhase = 'disabled' | 'syncing' | 'ok' | 'offline'
+
+export interface RemoteState {
+  phase: RemotePhase
+  /** Last successful check. */
+  syncedAt?: number
+  message?: string
+  news: NewsEntry[]
+  /** Bumps whenever the mod list may have changed (new releases, a finished download). */
+  modsRevision: number
+}
+
+/** A release.json checked by the main process, ready for the owner to add. */
+export interface ReleaseCheck {
+  ok: boolean
+  message: string
+  release?: {
+    modId: string
+    name: string
+    version: string
+    gameAppId: number | null
+    size: number
+    sha256: string
+    url: string
+    minAppVersion: string
+    /** Notes for this version from the mod's changelog, to start a News entry from. */
+    notes: string[]
+    record: string
+    signature: string
+  }
+}
+
+/** A `mod_releases` row as the Owner Panel lists it. */
+export interface ModReleaseRow {
+  id: number
+  mod_id: string
+  version: string
+  file_size: number
+  sha256: string
+  file_url: string
+  is_published: boolean
+  revoked: boolean
+  created_at: string
+  published_at: string | null
+}
+
+/** A `changelog_entries` row as the Owner Panel edits it. */
+export interface ChangelogRow {
+  id: number
+  mod_id: string | null
+  version: string | null
+  title: string
+  summary: string | null
+  changes: NewsChange[]
+  is_published: boolean
+  published_at: string | null
+  created_at: string
+  updated_at: string
 }
 
 // ---- Online (Supabase) rows -------------------------------------------------

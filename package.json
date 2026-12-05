@@ -1,7 +1,7 @@
 {
   "name": "moddeck",
   "productName": "ModDeck",
-  "version": "0.2.2",
+  "version": "0.3.0",
   "description": "ModDeck - game mod loader",
   "main": "./out/main/index.js",
   "private": true,
@@ -14,6 +14,8 @@
     "build:inheat": "powershell -NoProfile -ExecutionPolicy Bypass -File native/in-heat/build.ps1",
     "build:spdh": "powershell -NoProfile -ExecutionPolicy Bypass -File native/spdh/build.ps1",
     "icons": "electron scripts/make-icons.cjs",
+    "publish-mod": "node scripts/publish-mod.cjs",
+    "test:remote": "node scripts/test/run-remote-tests.cjs",
     "dist": "npm run build:native && npm run build:inheat && npm run build:spdh && electron-vite build && electron-builder --win --publish never"
   },
   "build": {

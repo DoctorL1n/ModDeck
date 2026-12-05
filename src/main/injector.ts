@@ -107,7 +107,16 @@ const FRIENDLY: Record<string, string> = {
 
 const busy = new Set<string>()
 
-export async function loadMod(mod: ModManifest, game: Game, emit: (p: LoadProgress) => void): Promise<LoadResult> {
+/**
+ * `prepare` (remote mods) runs after the first checks: it downloads and verifies the mod's DLL and
+ * returns the copy to load, which may be an older one if the download failed.
+ */
+export async function loadMod(
+  mod: ModManifest,
+  game: Game,
+  emit: (p: LoadProgress) => void,
+  prepare?: (say: (message: string) => void) => Promise<ModManifest>
+): Promise<LoadResult> {
   if (busy.has(mod.id)) return { ok: false, code: 'BUSY', message: 'This mod is already being loaded.' }
   busy.add(mod.id)
   const step = (s: LoadStep, message: string, pid?: number): void => emit({ modId: mod.id, step: s, message, pid })
@@ -120,6 +129,13 @@ export async function loadMod(mod: ModManifest, game: Game, emit: (p: LoadProgre
     step('checking', 'Checking mod files…')
     if (game.antiCheat.length > 0) {
       return fail('ANTI_CHEAT', `${game.name} uses ${game.antiCheat.join(', ')}. ModDeck never loads mods into anti-cheat protected games.`)
+    }
+    if (prepare) {
+      try {
+        mod = await prepare((message) => step('downloading', message))
+      } catch (err) {
+        return fail('DOWNLOAD_FAILED', err instanceof Error ? err.message : String(err))
+      }
     }
     if (!(await exists(mod.dllPath))) {
       return fail('MOD_NOT_BUILT', `The mod DLL (${mod.dll}) isn't built yet, so there's nothing to load.`)

@@ -7,6 +7,7 @@ import {
   ChevronLeft,
   Copy,
   Cpu,
+  Download,
   ExternalLink,
   Flag,
   Flame,
@@ -182,6 +183,14 @@ function AuthorCard({ mod }: { mod: ModManifest }): React.JSX.Element {
           {/* The bundled mod can be newer than the version last set in the Owner Panel. */}
           <span className="v">v{newerVersion(mod.version, mods[mod.id]?.mod_version)}</span>
         </div>
+        {mod.download && (
+          <div className="vrow">
+            <span className="k">Download</span>
+            <span className="v" title="Downloaded from GitHub and checked against its signature when you load the mod">
+              <Download size={14} /> {formatBytes(mod.download.size)} on first load
+            </span>
+          </div>
+        )}
         {mod.hotkey && (
           <div className="vrow">
             <span className="k">Menu key</span>

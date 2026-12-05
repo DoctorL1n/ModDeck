@@ -17,6 +17,7 @@ A Steam-style mod loader for Windows. ModDeck finds the games installed on your 
 - **Mod status**: the mod author marks each mod Working, Testing or Broken. Players see the change live. Mods in Testing or Broken can't be loaded until they're fixed.
 - **Accounts**: sign in with Discord or continue as a guest. Signing in adds bug reports per game build and mod requests.
 - **Auto-update**: ModDeck checks GitHub Releases on launch and every 30 minutes. A "What's new" popup shows each version's changes.
+- **Mod updates and news**: a mod can get a new version without a ModDeck update. ModDeck downloads it from GitHub on first load and checks its signature and hash. News from the owner shows in the bell at the top. See [docs/REMOTE-MODS.md](docs/REMOTE-MODS.md).
 - **Safety**: games with anti-cheat (VAC, EasyAntiCheat, BattlEye and others) are detected and never injected into. ModDeck is for single-player games only.
 
 ## Mods
@@ -67,7 +68,8 @@ src/main/              Electron main process
   scanner/             drive scan, Steam (libraryfolders.vdf + appmanifests), Epic, GOG, engine + anti-cheat detection
   injector.ts          starts the game and runs injector.exe
   updater.ts           update check, download and SHA-512 check
-  mods.ts              reads mods/<id>/mod.json
+  mods.ts              reads mods/<id>/mod.json and picks the installer's copy or a newer signed release
+  remote/              mod release list, signature checks and downloads (see docs/REMOTE-MODS.md)
   media.ts             moddeck-media:// protocol for game artwork
   metadata.ts          developer, publisher and release date from the Steam store API (cached)
   auth.ts              local callback for Discord login
@@ -80,7 +82,8 @@ native/spdh/           SpdhMod.dll (C++, the same menu + Mono)
 native/third_party/    Dear ImGui 1.93.1 and MinHook 1.3.4
 mods/<id>/mod.json     one folder per mod; the built DLL goes in mods/<id>/bin/
 supabase/schema.sql    database tables, row-level security rules and realtime
-docs/                  how it works, online setup, releasing
+docs/                  how it works, online setup, releasing, remote mod updates
+scripts/publish-mod.cjs  signs a mod release (scripts/mod-keygen.cjs makes the key)
 ```
 
 ## Adding a mod
@@ -93,6 +96,8 @@ docs/                  how it works, online setup, releasing
 2. Put the built DLL in `mods/<id>/bin/`.
 3. Restart ModDeck, or click rescan. The game moves to **Supported**.
 4. In the owner panel, publish the mod's status so players see it.
+
+To ship a new version of a mod to existing players without a ModDeck release, see [docs/REMOTE-MODS.md](docs/REMOTE-MODS.md#publishing-a-mod-update).
 
 A feature's `status` can be `planned`, `beta` or `ready`. Anything other than `ready` shows a small label.
 

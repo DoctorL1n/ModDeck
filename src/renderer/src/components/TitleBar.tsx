@@ -5,6 +5,7 @@ import { Logo } from './Brand'
 import { ProfileMenu } from './ProfileMenu'
 import { AppBugDialog } from './AppBugDialog'
 import { UpdateButton } from './UpdateButton'
+import { NewsButton } from './NewsPanel'
 import { useNav } from '../state/nav'
 import { useOnline } from '../state/online'
 
@@ -40,6 +41,7 @@ export function TitleBar(): React.JSX.Element {
       </nav>
       <div className="titlebar-spacer" />
       <UpdateButton />
+      <NewsButton />
       <button className="titlebar-icon" title="Report a ModDeck bug" onClick={() => setBugOpen(true)}>
         <Bug size={17} />
       </button>

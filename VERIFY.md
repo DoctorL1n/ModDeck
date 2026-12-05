@@ -10,7 +10,8 @@ For a longer description of the app, see [docs/HOW-IT-WORKS.md](docs/HOW-IT-WORK
 
 ## Short version
 - **ModDeck** is a mod loader for single-player Windows games, built with Electron. It finds installed games and loads a mod DLL into one game the user picks.
-- **The source code is complete** and matches the release. Nothing is obfuscated, packed or downloaded at runtime. The Electron app code is a plain `app.asar` archive, so it can be unpacked and compared with `src/`.
+- **The source code is complete** and matches the release. Nothing is obfuscated or packed. The Electron app code is a plain `app.asar` archive, so it can be unpacked and compared with `src/`.
+- **Mod updates (from v0.3.0)**: besides the mods in the installer, ModDeck can download a newer mod DLL from this project's GitHub repository [DoctorL1n/ModDeck-mods](https://github.com/DoctorL1n/ModDeck-mods/releases). It loads one only if the release is signed with the owner's Ed25519 key (fingerprint `821e ab8e 3df6 296f`, public key in [`src/shared/constants.ts`](src/shared/constants.ts)) and the file's SHA-256 matches the signed record. See [docs/REMOTE-MODS.md](docs/REMOTE-MODS.md). Up to v0.2.2, every mod is in the installer and nothing is downloaded except app updates.
 - **`injector.exe`** uses the standard `CreateRemoteThread` + `LoadLibraryW` DLL injection method. Trainers and many mod loaders use the same method, so some antivirus products detect it as a generic "injector" or "hacktool". It opens only the game process ModDeck names, never runs on its own, and has no network code.
 - **ModDeck refuses games with anti-cheat** (VAC, EasyAntiCheat, BattlEye and others). Mods are for single-player games only.
 - **The mod DLL and `injector.exe` make no network connections.** The app only talks to the services listed under [Network](#network).
@@ -69,7 +70,8 @@ npx @electron/asar extract app.asar app-src
 | What to check | File | What you'll find |
 |---|---|---|
 | The injection | [`native/injector/injector.cpp`](native/injector/injector.cpp) (260 lines) | Finds the game by process name and waits until the game has loaded its script runtime (`GameAssembly.dll` or `mono-2.0-bdwgc.dll`). Then it calls `OpenProcess` → `VirtualAllocEx` → `WriteProcessMemory` (only the DLL's path) → `CreateRemoteThread(LoadLibraryW)`, and frees the memory. Output is JSON lines for the app. |
-| Which DLL is loaded | [`src/main/mods.ts`](src/main/mods.ts), [`src/main/injector.ts`](src/main/injector.ts) | The app only passes a DLL from its own `resources\mods\<id>\bin\` folder, named in that mod's `mod.json`. |
+| Which DLL is loaded | [`src/main/mods.ts`](src/main/mods.ts), [`src/main/injector.ts`](src/main/injector.ts) | The app passes a DLL from its own `resources\mods\<id>\bin\` folder, named in that mod's `mod.json`. From v0.3.0 it can instead pass a newer signed release from `%LOCALAPPDATA%\ModDeck\mods\<id>\<version>\`, after checking its SHA-256 again. |
+| Mod updates (v0.3.0+) | [`src/main/remote/`](src/main/remote) | `release.ts` checks the Ed25519 signature and the record's fields. `store.ts` downloads from GitHub only, enforces the signed size and checks the SHA-256. `catalog.ts` reads the release list from Supabase. |
 | Anti-cheat refusal | [`src/main/scanner/analyze.ts`](src/main/scanner/analyze.ts), [`src/main/injector.ts`](src/main/injector.ts) | `analyze.ts` looks for VAC, EasyAntiCheat, BattlEye and other anti-cheat files in the game folder. `injector.ts` refuses to load a mod into any game where it found one. |
 | What the mod does | [`native/in-heat/src/`](native/in-heat/src) | `render.cpp`: Direct3D 11/12 overlay with Dear ImGui. `game.cpp`: game changes through the Unity IL2CPP API, run on the game's main thread. `menu.cpp`: the menu. `dllmain.cpp`: startup. `common.cpp`: log and settings files. |
 | What the Sex-Pop Demon Hunters mod does | [`native/spdh/src/`](native/spdh/src) | The same layout, with `mono.cpp` (the Unity Mono API) in place of IL2CPP, and `jithook.cpp`, which hooks the game's compiled C# methods inside the game's own process. |
@@ -92,6 +94,7 @@ Select-String -Path native\injector\injector.cpp -Pattern 'OpenProcess|VirtualAl
 - Mod logs and settings: `%LOCALAPPDATA%\ModDeck\InHeatMod\InHeatMod.log` and `%LOCALAPPDATA%\ModDeck\SpdhMod\SpdhMod.log`, each with a `settings.ini`.
 - Graphics API note for the app: `%LOCALAPPDATA%\ModDeck\status\<process id>.json`.
 - Downloaded updates: `%TEMP%\moddeck-update\`.
+- Downloaded mod releases (v0.3.0+): `%LOCALAPPDATA%\ModDeck\mods\<id>\<version>\`. The saved release list and news: `%APPDATA%\ModDeck\remote-catalog.json`.
 - Before any mod button changes a game save ("Unlock all", "Reset"), the IN HEAT mod copies the save files to `<game save folder>\ModDeck-backups\<date>`. Before the first stat or item change, the Sex-Pop Demon Hunters mod copies them to `%LOCALAPPDATA%\ModDeck\SpdhMod\backups\save-<date>\`.
 
 ## Network
@@ -99,11 +102,12 @@ There's no tracking or analytics. Only the Electron app uses the network:
 
 | Host | Why |
 |---|---|
-| `*.supabase.co` | Optional Discord login, mod status, bug reports and mod requests |
+| `*.supabase.co` | Optional Discord login, mod status, bug reports, mod requests, and (v0.3.0+) the list of mod releases and news |
 | `discord.com` | Discord's login page. It opens in the user's web browser, only when they click "Sign in" |
 | `cdn.discordapp.com` | Discord avatars of signed-in users |
 | `api.steampowered.com`, `store.steampowered.com`, `shared.cloudflare.steamstatic.com` | Game names, artwork and store search |
 | `github.com/DoctorL1n/ModDeck/releases` | Update check and download |
+| `github.com/DoctorL1n/ModDeck-mods/releases`, `objects.githubusercontent.com`, `release-assets.githubusercontent.com` | Signed mod updates (v0.3.0+), only when a newer mod release is published and the user loads that mod |
 | `127.0.0.1:47321` | Local redirect target for the Discord login, open only while a login is in progress |
 
 ## Build it yourself

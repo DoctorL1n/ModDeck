@@ -43,6 +43,8 @@ export function LibraryProvider({ children }: { children: ReactNode }): React.JS
     running.current = true
     setScanning(true)
     setError(null)
+    // A rescan also checks for new mod releases (shared with the check ModDeck runs at startup).
+    void window.moddeck.remote.refresh()
     const off = window.moddeck.onScanProgress(setProgress)
     try {
       const [result, modList] = await Promise.all([window.moddeck.scan(), window.moddeck.listMods()])
@@ -63,6 +65,19 @@ export function LibraryProvider({ children }: { children: ReactNode }): React.JS
   useEffect(() => {
     void rescan()
   }, [rescan])
+
+  // New mod releases or a finished download change the mod list, not the games: reload only the mods.
+  useEffect(() => {
+    let seen: number | null = null
+    const off = window.moddeck.remote.onState((s) => {
+      if (seen !== null && s.modsRevision !== seen) void window.moddeck.listMods().then(setMods)
+      seen = s.modsRevision
+    })
+    void window.moddeck.remote.state().then((s) => {
+      seen ??= s.modsRevision
+    })
+    return off
+  }, [])
 
   const entries = useMemo<Entry[]>(
     () => (scan?.games ?? []).map((game) => ({ game, mod: mods.find((m) => modMatchesGame(m, game)) })),

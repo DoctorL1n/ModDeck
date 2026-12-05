@@ -376,6 +376,190 @@ drop trigger if exists app_reports_touch on public.app_reports;
 create trigger app_reports_touch before update on public.app_reports
   for each row execute function public.touch_updated_at();
 
+-- ---------------------------------------------------------------- remote mod releases
+-- Mod files are GitHub release assets of DoctorL1n/ModDeck-mods. A row holds the release record that
+-- scripts/publish-mod.cjs signs on the owner's PC: `record` is JSON text, `signature` an Ed25519
+-- signature over its UTF-8 bytes. The app trusts only the signature (it carries the public keys);
+-- the trigger copies the other columns from the record, for queries and checks.
+-- Players see published and revoked releases. Revoked = never load, not even a downloaded copy.
+create table if not exists public.mod_releases (
+  id           bigint generated always as identity primary key,
+  mod_id       text not null references public.mods(id) on delete restrict,
+  version      text not null check (version ~ '^\d{1,4}\.\d{1,4}\.\d{1,4}$'),
+  record       text not null check (char_length(record) <= 200000),
+  signature    text not null check (signature ~ '^[A-Za-z0-9+/]{86}==$'),
+  file_url     text not null check (file_url ~ '^https://github\.com/DoctorL1n/ModDeck-mods/releases/download/[A-Za-z0-9._-]+/[A-Za-z0-9._-]+$'),
+  file_size    integer not null check (file_size between 1 and 52428800),
+  sha256       text not null check (sha256 ~ '^[0-9a-f]{64}$'),
+  is_published boolean not null default false,
+  revoked      boolean not null default false,
+  created_at   timestamptz not null default now(),
+  published_at timestamptz,
+  unique (mod_id, version)
+);
+
+-- Fills the columns from the record on insert; after that only is_published and revoked may change.
+create or replace function private.mod_release_guard()
+returns trigger
+language plpgsql
+set search_path = ''
+as $$
+declare
+  r jsonb;
+begin
+  if tg_op = 'INSERT' then
+    begin
+      r := new.record::jsonb;
+    exception when others then
+      raise exception 'The release record is not valid JSON.';
+    end;
+    new.mod_id    := r->>'modId';
+    new.version   := r->>'version';
+    new.file_url  := r->'file'->>'url';
+    new.file_size := (r->'file'->>'size')::integer;
+    new.sha256    := r->'file'->>'sha256';
+  elsif new.record is distinct from old.record or new.signature is distinct from old.signature
+     or new.mod_id is distinct from old.mod_id or new.version is distinct from old.version
+     or new.file_url is distinct from old.file_url or new.file_size is distinct from old.file_size
+     or new.sha256 is distinct from old.sha256 or new.created_at is distinct from old.created_at then
+    raise exception 'A release can''t be changed once it is added. Publish a new version instead.';
+  end if;
+  if new.is_published and new.published_at is null then
+    new.published_at := now();
+  end if;
+  return new;
+end;
+$$;
+
+drop trigger if exists mod_release_guard on public.mod_releases;
+create trigger mod_release_guard before insert or update on public.mod_releases
+  for each row execute function private.mod_release_guard();
+
+alter table public.mod_releases enable row level security;
+
+drop policy if exists "mod_releases: anon reads published" on public.mod_releases;
+create policy "mod_releases: anon reads published" on public.mod_releases
+  for select to anon using (is_published or revoked);
+
+drop policy if exists "mod_releases: signed-in read" on public.mod_releases;
+create policy "mod_releases: signed-in read" on public.mod_releases
+  for select to authenticated using (is_published or revoked or (select private.is_owner()));
+
+drop policy if exists "mod_releases: owner inserts" on public.mod_releases;
+create policy "mod_releases: owner inserts" on public.mod_releases
+  for insert to authenticated with check ((select private.is_owner()));
+
+drop policy if exists "mod_releases: owner updates" on public.mod_releases;
+create policy "mod_releases: owner updates" on public.mod_releases
+  for update to authenticated using ((select private.is_owner())) with check ((select private.is_owner()));
+
+drop policy if exists "mod_releases: owner deletes" on public.mod_releases;
+create policy "mod_releases: owner deletes" on public.mod_releases
+  for delete to authenticated using ((select private.is_owner()));
+
+-- ---------------------------------------------------------------- changelog entries
+-- News shown in the app's News panel. mod_id null = news about ModDeck itself.
+-- changes: [{"type": "new" | "updated" | "fixed", "text": "..."}]
+create table if not exists public.changelog_entries (
+  id           bigint generated always as identity primary key,
+  mod_id       text references public.mods(id) on delete set null,
+  version      text check (char_length(version) <= 20),
+  title        text not null check (char_length(title) between 1 and 120),
+  summary      text check (char_length(summary) <= 1000),
+  changes      jsonb not null default '[]'::jsonb,
+  is_published boolean not null default false,
+  published_at timestamptz,
+  created_at   timestamptz not null default now(),
+  updated_at   timestamptz not null default now()
+);
+
+create index if not exists changelog_entries_mod_id_idx on public.changelog_entries (mod_id);
+
+create or replace function private.changelog_entry_guard()
+returns trigger
+language plpgsql
+set search_path = ''
+as $$
+begin
+  if jsonb_typeof(new.changes) <> 'array' or jsonb_array_length(new.changes) > 50 or exists (
+    select 1 from jsonb_array_elements(new.changes) c
+    where jsonb_typeof(c) <> 'object'
+       or coalesce(c->>'type', '') not in ('new', 'updated', 'fixed')
+       or char_length(coalesce(c->>'text', '')) not between 1 and 300
+  ) then
+    raise exception 'Each change needs a type (new, updated or fixed) and 1 to 300 characters of text, 50 changes at most.';
+  end if;
+  if new.is_published and new.published_at is null then
+    new.published_at := now();
+  end if;
+  new.updated_at := now();
+  return new;
+end;
+$$;
+
+drop trigger if exists changelog_entry_guard on public.changelog_entries;
+create trigger changelog_entry_guard before insert or update on public.changelog_entries
+  for each row execute function private.changelog_entry_guard();
+
+alter table public.changelog_entries enable row level security;
+
+drop policy if exists "changelog_entries: anon reads published" on public.changelog_entries;
+create policy "changelog_entries: anon reads published" on public.changelog_entries
+  for select to anon using (is_published);
+
+drop policy if exists "changelog_entries: signed-in read" on public.changelog_entries;
+create policy "changelog_entries: signed-in read" on public.changelog_entries
+  for select to authenticated using (is_published or (select private.is_owner()));
+
+drop policy if exists "changelog_entries: owner inserts" on public.changelog_entries;
+create policy "changelog_entries: owner inserts" on public.changelog_entries
+  for insert to authenticated with check ((select private.is_owner()));
+
+drop policy if exists "changelog_entries: owner updates" on public.changelog_entries;
+create policy "changelog_entries: owner updates" on public.changelog_entries
+  for update to authenticated using ((select private.is_owner())) with check ((select private.is_owner()));
+
+drop policy if exists "changelog_entries: owner deletes" on public.changelog_entries;
+create policy "changelog_entries: owner deletes" on public.changelog_entries
+  for delete to authenticated using ((select private.is_owner()));
+
+-- ---------------------------------------------------------------- catalog revision
+-- One row. Bumped on every change to releases or changelog entries, so the app checks one number
+-- and only downloads the catalog when it changed. Nobody writes it directly.
+create table if not exists public.catalog_state (
+  id         smallint primary key default 1 check (id = 1),
+  revision   bigint not null default 0,
+  updated_at timestamptz not null default now()
+);
+insert into public.catalog_state (id) values (1) on conflict (id) do nothing;
+
+alter table public.catalog_state enable row level security;
+
+drop policy if exists "catalog_state: anyone reads" on public.catalog_state;
+create policy "catalog_state: anyone reads" on public.catalog_state
+  for select to anon, authenticated using (true);
+
+-- SECURITY DEFINER: the owner has no write policy on catalog_state.
+create or replace function private.bump_catalog_revision()
+returns trigger
+language plpgsql
+security definer
+set search_path = ''
+as $$
+begin
+  update public.catalog_state set revision = revision + 1, updated_at = now() where id = 1;
+  return null;
+end;
+$$;
+
+drop trigger if exists bump_catalog_revision on public.mod_releases;
+create trigger bump_catalog_revision after insert or update or delete on public.mod_releases
+  for each row execute function private.bump_catalog_revision();
+
+drop trigger if exists bump_catalog_revision on public.changelog_entries;
+create trigger bump_catalog_revision after insert or update or delete on public.changelog_entries
+  for each row execute function private.bump_catalog_revision();
+
 -- ---------------------------------------------------------------- function permissions
 -- is_owner(): only policies for signed-in users call it. Trigger functions need no grants to fire.
 revoke execute on function private.is_owner() from public, anon;
@@ -386,6 +570,9 @@ revoke execute on function public.touch_updated_at() from public, anon, authenti
 revoke execute on function private.mod_request_vote_count() from public, anon, authenticated;
 revoke execute on function private.mod_requests_rate_limit() from public, anon, authenticated;
 revoke execute on function private.app_reports_rate_limit() from public, anon, authenticated;
+revoke execute on function private.mod_release_guard() from public, anon, authenticated;
+revoke execute on function private.changelog_entry_guard() from public, anon, authenticated;
+revoke execute on function private.bump_catalog_revision() from public, anon, authenticated;
 
 -- ---------------------------------------------------------------- realtime
 -- Lets the app update mod statuses and the owner panel live.

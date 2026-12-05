@@ -6,6 +6,7 @@ import { Art, Avatar } from './Brand'
 import { CATEGORIES } from './ReportDialog'
 import { REPORT_STATUS } from './MyReportsDialog'
 import { APP_CATEGORIES } from './AppBugDialog'
+import { OwnerNews, OwnerReleases } from './OwnerReleases'
 import { useLibrary } from '../state/library'
 import { useOnline } from '../state/online'
 import { useRequests } from '../state/requests'
@@ -456,7 +457,7 @@ function OwnerAppBugs(): React.JSX.Element {
   )
 }
 
-type OwnerTab = 'reports' | 'requests' | 'bugs'
+type OwnerTab = 'reports' | 'requests' | 'bugs' | 'releases' | 'news'
 
 export function OwnerPanel(): React.JSX.Element {
   const online = useOnline()
@@ -520,7 +521,9 @@ export function OwnerPanel(): React.JSX.Element {
   const tabs: { key: OwnerTab; label: string; count: number }[] = [
     { key: 'reports', label: 'Mods & reports', count: reports ? count('open') : 0 },
     { key: 'requests', label: 'Mod requests', count: newRequests },
-    { key: 'bugs', label: 'ModDeck bugs', count: online.openAppReportCount }
+    { key: 'bugs', label: 'ModDeck bugs', count: online.openAppReportCount },
+    { key: 'releases', label: 'Releases', count: 0 },
+    { key: 'news', label: 'News', count: 0 }
   ]
 
   return (
@@ -558,6 +561,8 @@ export function OwnerPanel(): React.JSX.Element {
 
       {tab === 'requests' && <OwnerRequests />}
       {tab === 'bugs' && <OwnerAppBugs />}
+      {tab === 'releases' && <OwnerReleases />}
+      {tab === 'news' && <OwnerNews />}
       {tab === 'reports' && (
       <>
       <div className="owner-section">

@@ -4,8 +4,9 @@ import { Check, Loader2, Minus, X } from 'lucide-react'
 import type { LoadStep } from '@shared/types'
 import { useLoader } from '../state/loader'
 
-const STEPS: { key: LoadStep; label: string }[] = [
+const ALL_STEPS: { key: LoadStep; label: string }[] = [
   { key: 'checking', label: 'Check files' },
+  { key: 'downloading', label: 'Download' },
   { key: 'launching', label: 'Start game' },
   { key: 'waiting-process', label: 'Wait for game' },
   { key: 'waiting-init', label: 'Engine ready' },
@@ -19,6 +20,8 @@ type StepState = 'pending' | 'active' | 'done' | 'skipped' | 'failed'
 export function LoadPanel({ modId }: { modId: string }): React.JSX.Element {
   const { states, dismiss } = useLoader()
   const st = states[modId]
+  // The download step only shows for remote mods that needed one.
+  const STEPS = ALL_STEPS.filter((s) => s.key !== 'downloading' || st?.history.includes('downloading'))
 
   // Collapse a few seconds after success.
   useEffect(() => {
