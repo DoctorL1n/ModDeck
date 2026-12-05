@@ -304,9 +304,10 @@ int wmain(int argc, wchar_t** argv) {
   RegisterClassExW(&wc);
   RECT r{0, 0, a.width, a.height};
   AdjustWindowRect(&r, WS_OVERLAPPEDWINDOW, FALSE);
-  HWND hwnd = CreateWindowExW(WS_EX_TOPMOST, wc.lpszClassName, L"InHeatMod test host", WS_OVERLAPPEDWINDOW, 20, 20, r.right - r.left,
-                              r.bottom - r.top, nullptr, nullptr, wc.hInstance, nullptr);
-  ShowWindow(hwnd, SW_SHOWNORMAL);
+  // Shown on top but never activated, so a test run doesn't take the keyboard from the app in use.
+  HWND hwnd = CreateWindowExW(WS_EX_TOPMOST | WS_EX_NOACTIVATE, wc.lpszClassName, L"InHeatMod test host", WS_OVERLAPPEDWINDOW,
+                              20, 20, r.right - r.left, r.bottom - r.top, nullptr, nullptr, wc.hInstance, nullptr);
+  ShowWindow(hwnd, SW_SHOWNOACTIVATE);
   UpdateWindow(hwnd);
 
   Renderer* renderer = a.api == L"d3d12" ? static_cast<Renderer*>(new R12()) : new R11();

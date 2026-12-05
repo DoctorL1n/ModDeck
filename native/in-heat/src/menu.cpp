@@ -55,7 +55,7 @@ bool g_demo = false;
 char g_search[64] = {};
 ImVec2 g_pos(-1.f, -1.f);  // window top-left; -1 = not placed yet
 bool g_dragging = false;
-ImVec2 g_dragOffset;
+ImVec2 g_dragOffset, g_dragStart;
 ImVec2 g_menuMin, g_menuMax;  // last drawn menu rectangle (toasts sit under it)
 float g_scrollTarget = 0.f, g_scrollSet = -1.f;
 int g_toastSerial = 0;
@@ -906,11 +906,20 @@ bool TopBar(ImDrawList* dl, const Snapshot& s, ImVec2 pos, ImVec2 end, float sid
     dl->AddLine(V(c.x + d, c.y - d), V(c.x - d, c.y + d), xc, 1.6f * S);
   }
 
+  // Breadcrumb text: IN HEAT › Page (or the search result count). Measured first, so the live chip
+  // gets all the room the breadcrumb leaves.
+  const char* root = searching ? "Search" : "IN HEAT";
+  char leaf[64];
+  if (searching) snprintf(leaf, sizeof(leaf), "%d result%s", results, results == 1 ? "" : "s");
+  else snprintf(leaf, sizeof(leaf), "%s", Pages()[g_page].name);
+  const float crumbW = TextSize(fReg, kBody, root).x + 8 * S + TextSize(fReg, kBody, "\xE2\x80\xBA").x + 8 * S +
+                       TextSize(fSemi, kBody, leaf).x;
+
   // Live chip, right-aligned before the close button.
   uint32_t col;
   std::string live = LiveText(s, &col);
   const float bx = x + sw + 20 * S;
-  const float chipMax = std::max(60 * S, (ca.x - 12 * S) - (bx + 200 * S));
+  const float chipMax = std::max(60 * S, (ca.x - 10 * S) - (bx + crumbW + 16 * S));
   live = Fit(fSemi, kSmall, live.c_str(), chipMax - 30 * S);
   const ImVec2 ls = TextSize(fSemi, kSmall, live.c_str());
   const float chipW = ls.x + 30 * S, chipH = 24 * S;
@@ -919,12 +928,8 @@ bool TopBar(ImDrawList* dl, const Snapshot& s, ImVec2 pos, ImVec2 end, float sid
   dl->AddCircleFilled(V(cp.x + 13 * S, cp.y + chipH * 0.5f), 3.f * S, Col(col));
   Text(dl, fSemi, kSmall, V(cp.x + 22 * S, cp.y + (chipH - ls.y) * 0.5f), Col(col), live.c_str());
 
-  // Breadcrumb: IN HEAT › Page (or the search result count).
+  // Breadcrumb.
   const float by = pos.y + (barH - TextSize(fSemi, kBody, "A").y) * 0.5f;
-  const char* root = searching ? "Search" : "IN HEAT";
-  char leaf[64];
-  if (searching) snprintf(leaf, sizeof(leaf), "%d result%s", results, results == 1 ? "" : "s");
-  else snprintf(leaf, sizeof(leaf), "%s", Pages()[g_page].name);
   float bxx = bx;
   Text(dl, fReg, kBody, V(bxx, by), Col(kFaint), root);
   bxx += TextSize(fReg, kBody, root).x + 8 * S;
@@ -994,9 +999,12 @@ void DrawMenu(const Snapshot& s) {
       g_pos = V(io.MousePos.x - g_dragOffset.x, io.MousePos.y - g_dragOffset.y);
     } else {
       g_dragging = false;
-      g_settings.menuX = static_cast<int>(g_pos.x);
-      g_settings.menuY = static_cast<int>(g_pos.y);
-      SaveSettings();
+      // Only a real move is saved: a plain click keeps the menu centred (it re-centres for a new resolution).
+      if (std::fabs(g_pos.x - g_dragStart.x) >= 1.f || std::fabs(g_pos.y - g_dragStart.y) >= 1.f) {
+        g_settings.menuX = static_cast<int>(g_pos.x);
+        g_settings.menuY = static_cast<int>(g_pos.y);
+        SaveSettings();
+      }
     }
   }
   g_pos.x = std::clamp(g_pos.x, 0.f, std::max(0.f, io.DisplaySize.x - size.x));
@@ -1073,6 +1081,7 @@ void DrawMenu(const Snapshot& s) {
       ImGui::IsMouseClicked(ImGuiMouseButton_Left)) {
     g_dragging = true;
     g_dragOffset = V(io.MousePos.x - g_pos.x, io.MousePos.y - g_pos.y);
+    g_dragStart = g_pos;
   }
   // ESC closes the menu (the search box uses it first to clear itself).
   if (g_open && !searchUsedEsc && ImGui::IsKeyPressed(ImGuiKey_Escape, false)) g_open = false;

@@ -13,6 +13,22 @@ Game: Steam 4355490, `SPDH.exe`, Unity 6000.3.9f1 with **Mono** (`mono-2.0-bdwgc
 - Autoplay plays the rhythm game: the score and combo climbed, HP stayed 7/7 with No damage off (no misses), and the Ultimate fired by itself.
 - The first build faulted every frame: `mono_gchandle_get_target` in this Mono takes a 32-bit handle (`mov ebx, ecx`) although handles are 64-bit pointers. `mono.cpp` now uses the `_v2` handle functions, and faults log their address (`exception 0x... at Module.dll+0x...`).
 
+## 0.1.1 (2026-12-05)
+Fixes found while testing the SQUIRT GAME mod in its game, which shares this code:
+- Clicks on the open menu pressed the game button under them when the menu closed. The game's UI input (`VirtualCursorBaseInput`, see the notes below) records each press and release as it happens and only clears them after the module runs, and the mod skips `EventSystem.Update` while the menu is open. While the menu is open the module and its input are now turned off (`Behaviour.enabled`), which clears what the input holds; it starts from the buttons' current state when it's turned back on.
+- The Win row said "Done" during a new minigame after any earlier win, and "Start a minigame first" while one was paused or over. It now says why the button is off: no minigame, paused, already won, already over, or not running yet.
+- Renderer status: `UnityPlayer.dll` always loads `opengl32.dll`, so a first start with no frame after 12 s was reported to ModDeck as OpenGL. `game.cpp` now reads `SystemInfo.graphicsDeviceType` on the main thread the first time it ticks, and until then `dllmain.cpp` reports "starting" (for up to 30 minutes instead of 2).
+- A plain click on the menu, without moving it, no longer saves `menu_x`/`menu_y`.
+- The top bar measures the breadcrumb before it sizes the live chip, so the chip gets all the room that's left.
+- Checked and not needed: the win-detection fix. Win and Auto-win count when `CheatWin()` returns, so a minigame the game resets right after its result can't be missed.
+- Test host: `SPDHMOD_TEST_MINIGAME_STATE=<n>` sets the demo minigame's state (-1 for none on screen), to check the Win row's notes.
+
+Checked in the game (2026-12-05):
+- The log shows `SpdhMod 0.1.1 loaded`, `unity: input guard=1 (input source 1)` and `unity: graphics device type 2`, and the status file says `"renderer":"d3d11"`.
+- Clicks on the open menu stay in the menu: clicking a menu row over the game's GALLERY button, then closing the menu, doesn't open the gallery. The game's buttons work as usual after the menu closes.
+- The Win row says "Start a minigame first" with no minigame on screen.
+- A plain click on the menu leaves `settings.ini` untouched (its modified time doesn't change), and a drag saves the new position. The live chip shows its whole text next to the breadcrumb.
+
 ## Autoplay (`src/autoplay.cpp`)
 Runs once per frame (deduplicated with `Time.frameCount`, since two hooks call `Tick`). It uses the inputs the minigames' own buttons use:
 
@@ -29,7 +45,10 @@ Runs once per frame (deduplicated with `Time.frameCount`, since two hooks call `
 Graffiti and Snake aren't played. The menu says "Can't play ...; use Win or Auto-win" for them. With Autoplay on, Auto-win skips the minigames Autoplay plays.
 
 ## Still to test in-game (then flip `beta` to `ready` in `mods/spdh/mod.json`)
-- [ ] Clicks on the open menu don't advance dialogue or press the game's buttons.
+- [x] Clicks on the open menu don't advance dialogue or press the game's buttons: click a menu row that sits over a game button, close the menu, and nothing happens in the game. The log shows `unity: input guard=1 (input source 1)`.
+- [x] The log shows `unity: graphics device type 2`, and `%LOCALAPPDATA%\ModDeck\status\<pid>.json` says `"renderer":"d3d11"`.
+- [ ] Win row: "Unpause the minigame first" while paused, "Already won" after a win ("Start a minigame first" is done).
+- [x] A plain click on the menu doesn't save its position.
 - [ ] Win this minigame: test each of Slaps, Arm Wrestling, Boss Fight, Graffiti, Neon Bar, Snake, Rhythm, Gym and Puzzle.
 - [ ] Auto-win on the other minigames (only the rhythm game is confirmed).
 - [ ] Autoplay in each of: Boss Fight, Arm Wrestling, Neon Bar, Gym, Slaps, Puzzle (the rhythm game works; long notes not seen yet). Watch the log for `autoplay: playing the ...` and the "inputs" counter in the menu.
@@ -40,3 +59,7 @@ Graffiti and Snake aren't played. The menu says "Can't play ...; use Win or Auto
 - [ ] FPS unlocker, FPS counter and live game info.
 
 Log: `%LOCALAPPDATA%\ModDeck\SpdhMod\SpdhMod.log`.
+
+## Notes from the game's code
+- MiniGameStates (`ru.vortex.sdk.minigames.dll`): 0 Off, 1 Play, 2 Win, 3 Fail, 4 Paused, 5 Loading.
+- UI input: the only EventSystem is a prefab in `resources.assets` (none of the 462 Addressables bundles has one). It has `VirtualCursorInputModule`, a `StandaloneInputModule` whose input override is `VirtualCursorBaseInput`. That input listens to `VirtualCursorBus` and sets `_down`/`_up` per button as presses happen; `EndFrame()` clears them after `Process()` and in `ActivateModule()` and `OnDisable()`. `OnEnable()` starts from the buttons' current state.

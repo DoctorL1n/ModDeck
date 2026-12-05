@@ -13,6 +13,8 @@ This page explains what ModDeck and its mods do on your PC. Use it to check a do
 | `resources\mods\in-heat\mod.json` | Feature list and settings shown on the game page | `mods/in-heat/mod.json` |
 | `resources\mods\spdh\bin\SpdhMod.dll` | The Sex-Pop Demon Hunters mod (in-game menu) | `native/spdh/src/` |
 | `resources\mods\spdh\mod.json` | Feature list and settings shown on the game page | `mods/spdh/mod.json` |
+| `resources\mods\squirt-game\bin\SquirtGameMod.dll` | The SQUIRT GAME mod (in-game menu), from v0.3.5 | `native/squirt-game/src/` |
+| `resources\mods\squirt-game\mod.json` | Feature list and settings shown on the game page | `mods/squirt-game/mod.json` |
 
 ## How a mod is loaded (why antivirus may flag it)
 ModDeck loads mods into the game's process with the standard Windows **DLL injection** method. Trainers and many mod loaders use the same method. `injector.exe` does this:
@@ -54,6 +56,16 @@ It stops following the launch as soon as the game is running. ModDeck only reads
   - `%LOCALAPPDATA%\ModDeck\status\<process id>.json`
   - Before the first stat or item change of a session, a backup in `%LOCALAPPDATA%\ModDeck\SpdhMod\backups\save-<date>\`: a copy of the game's save folder, and the game's Unity settings from the registry as `prefs.reg`. The registry is only read.
 
+## What the SQUIRT GAME mod DLL does
+- Draws the same in-game menu (Dear ImGui on the game's Direct3D 11/12 `Present`).
+- Reads and changes game state through the Mono embedding API, like the Sex-Pop Demon Hunters mod. Examples: winning the minigame on screen, playing it for you (Autoplay gives the inputs a player would), taking a missed marble back with No fail, and changing hearts and score through the game's own services.
+- Hooks four of the game's own methods, the same way as the Sex-Pop Demon Hunters mod (`native/squirt-game/src/jithook.cpp`): two per-frame updates, so its features run on the game's main thread; the game's input reader, so menu clicks don't advance the story; and the game's handler for minigame results, so the mod knows when a minigame was won.
+- **Makes no network connections.**
+- Writes only these files:
+  - `%LOCALAPPDATA%\ModDeck\SquirtGameMod\SquirtGameMod.log` and `settings.ini`
+  - `%LOCALAPPDATA%\ModDeck\status\<process id>.json`
+  - Before the first hearts or score change of a session, a backup in `%LOCALAPPDATA%\ModDeck\SquirtGameMod\backups\save-<date>\`: a copy of the game's save folder (in `files\`), and the game's Unity settings from the registry as `prefs.reg`. The registry is only read.
+
 ## What the ModDeck app connects to
 There is no tracking or analytics. The app talks to:
 
@@ -86,6 +98,7 @@ npm install
 npm run build:native    # injector.exe
 npm run build:inheat    # InHeatMod.dll
 npm run build:spdh      # SpdhMod.dll
+npm run build:squirt-game  # SquirtGameMod.dll
 npm run dist            # installer in dist\
 ```
 
@@ -99,7 +112,7 @@ MSVC and Electron builds embed timestamps, so a rebuild won't be byte-for-byte i
 Each release lists SHA-256 hashes of its files. To check a download:
 
 ```powershell
-Get-FileHash .\ModDeck-Setup-0.3.4.exe -Algorithm SHA256
+Get-FileHash .\ModDeck-Setup-0.3.5.exe -Algorithm SHA256
 ```
 
 You can also upload the file to https://www.virustotal.com and compare the result with the report linked on the release.

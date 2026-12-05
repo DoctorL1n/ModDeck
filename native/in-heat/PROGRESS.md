@@ -45,13 +45,30 @@ Build with `npm run build:inheat` (output `mods/in-heat/bin/InHeatMod.dll`). Add
 - `build.ps1`: linker options are now on the `/link` line, which is the only line `cl` reads them from. Before this, `/OPT:REF` and `/PDB` were ignored, the link was incremental, and `.ilk`/`.pdb` files landed in `mods/in-heat/bin`. The DLL went from 3 MB to 1 MB.
 - `INHEATMOD_TEST_TAB` is now 0-5. `INHEATMOD_TEST_SEARCH=<text>` fills the search box. Verified on DX11 and DX12.
 
+### 0.3.1 (2026-12-05)
+Fixes found while testing the SQUIRT GAME mod in its game, which shares this code:
+- Renderer status: `UnityPlayer.dll` always loads `opengl32.dll`, so a first start with no frame after 12 s was reported to ModDeck as OpenGL. `game.cpp` now reads `SystemInfo.graphicsDeviceType` on the main thread the first time it ticks (2 Direct3D 11, 18 Direct3D 12, 21 Vulkan; 0, 8, 11 or 17 OpenGL). Until then `dllmain.cpp` reports "starting", and it keeps the status current for up to 30 minutes instead of 2.
+- A plain click on the menu, without moving it, no longer saves `menu_x`/`menu_y`.
+- The top bar measures the breadcrumb before it sizes the live chip, so the chip gets all the room that's left (it assumed a fixed 200 px before).
+- Auto features count and log a handled microgame, minigame or bomb only when the game's call succeeded.
+
+Checked and not needed in IN HEAT:
+- The click-through fix. IN HEAT's only EventSystem (a prefab in `sharedassets0.assets`; none of the 230 Addressables bundles has one) uses Rewired's `RewiredStandaloneInputModule`. It reads the buttons fresh every frame, so a click made while the menu is open isn't replayed when it closes.
+- The win-detection fix. IN HEAT counts a win when the mod calls the game's end method, not by reading the result afterwards.
+
 ## Left to do
 1. In-game test. The user loads the mod through ModDeck, opens the menu with INSERT, tries the features, and shares `InHeatMod.log`.
 2. Fix whatever the log shows. Then flip the working features to `ready` in `mod.json`.
 3. Not verified in the test host:
-   - Mouse clicks, dragging, INSERT/ESC, and input blocking. These need the real game.
+   - ESC to close the menu. Mouse clicks, dragging, INSERT and input blocking were checked in the game (see 4).
    - The 0.3.0 features (microwave, patience, calm staff, noise, arcade fuses/bombs/attacks, skip hour). They need real nights in each mode.
+   - The auto features' counts (0.3.1). They need a microgame, minigame or bomb in a night.
    - Text and switch sizes at 1440p and 4K.
+4. 0.3.1 checked in the game (2026-12-05, Direct3D 11 at 2560x1440):
+   - The log shows `InHeatMod 0.3.1 loaded` and `unity: graphics device type 2`, and the status file says `"renderer":"d3d11"`.
+   - A plain click on the menu leaves `settings.ini` untouched (its modified time doesn't change), and a drag saves the new position. The live chip shows its whole text next to the breadcrumb.
+   - Clicks on the open menu stay in the menu: clicking a menu row over the game's MEDIA ROOM button, then closing the menu, doesn't open it. This confirms the click-through fix isn't needed here. The log shows the game's input paused while the menu is open and restored when it closes.
+   - The game's own buttons work as usual after the menu closes: a plain click on SETTINGS opens it.
 
 ## Game facts used
 Unity 6000.3.18f1, metadata version 39, DX12 Agility SDK present. All 41 `il2cpp_*` exports are available.

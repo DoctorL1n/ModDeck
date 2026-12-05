@@ -25,8 +25,9 @@ A Steam-style mod loader for Windows. ModDeck finds the games installed on your 
 
 | Game | Mod | Version | Graphics |
 |---|---|---|---|
-| [IN HEAT: Lustful Nights](https://store.steampowered.com/app/1962890/) | IN HEAT Mod Menu: in-game menu (press **INSERT**) with features for Security Office, Nightclub, Arcade and Dating Sim, plus progress and gallery unlocks | 0.3.0 | DirectX 11 / 12 |
-| [Sex-Pop Demon Hunters](https://store.steampowered.com/app/4355490/) | Sex-Pop Demon Hunters Mod Menu: in-game menu (press **INSERT**) to win minigames or have them played for you, rhythm-game cheats, a stats and items editor and the full gallery | 0.1.0 | DirectX 11 / 12 |
+| [IN HEAT: Lustful Nights](https://store.steampowered.com/app/1962890/) | IN HEAT Mod Menu: in-game menu (press **INSERT**) with features for Security Office, Nightclub, Arcade and Dating Sim, plus progress and gallery unlocks | 0.3.1 | DirectX 11 / 12 |
+| [Sex-Pop Demon Hunters](https://store.steampowered.com/app/4355490/) | Sex-Pop Demon Hunters Mod Menu: in-game menu (press **INSERT**) to win minigames or have them played for you, rhythm-game cheats, a stats and items editor and the full gallery | 0.1.1 | DirectX 11 / 12 |
+| [SQUIRT GAME](https://store.steampowered.com/app/5038160/) | SQUIRT GAME Mod Menu: in-game menu (press **INSERT**) to win all six minigames or have them played for you, a no-fail mode, a hearts and score editor and the full gallery | 0.1.0 | DirectX 11 / 12 |
 
 ## Install
 1. Download `ModDeck-Setup-<version>.exe` from [Releases](https://github.com/DoctorL1n/ModDeck/releases/latest).
@@ -51,6 +52,7 @@ npm install
 npm run build:native    # resources/bin/injector.exe
 npm run build:inheat    # mods/in-heat/bin/InHeatMod.dll
 npm run build:spdh      # mods/spdh/bin/SpdhMod.dll
+npm run build:squirt-game  # mods/squirt-game/bin/SquirtGameMod.dll
 npm run dev             # ModDeck with hot reload
 npm run dist            # installer in dist/
 ```
@@ -80,6 +82,7 @@ src/shared/            types, constants and changelog shared by all three
 native/injector/       injector.exe (C++, LoadLibraryW injection)
 native/in-heat/        InHeatMod.dll (C++, Dear ImGui menu + IL2CPP)
 native/spdh/           SpdhMod.dll (C++, the same menu + Mono)
+native/squirt-game/    SquirtGameMod.dll (C++, the same menu + Mono)
 native/third_party/    Dear ImGui 1.93.1 and MinHook 1.3.4
 mods/<id>/mod.json     one folder per mod; the built DLL goes in mods/<id>/bin/
 supabase/schema.sql    database tables, row-level security rules and realtime

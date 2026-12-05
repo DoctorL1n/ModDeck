@@ -1,7 +1,7 @@
 {
   "id": "spdh",
   "name": "Sex-Pop Demon Hunters Mod Menu",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "description": "An in-game menu for Sex-Pop Demon Hunters: win minigames or let the mod play them for you, rhythm-game cheats, a stats and items editor and the full gallery. Press INSERT in-game to open it.",
   "game": {
     "name": "Sex-Pop Demon Hunters",
@@ -104,6 +104,17 @@
     }
   ],
   "changelog": [
+    {
+      "version": "0.1.1",
+      "date": "2026-12-05",
+      "notes": [
+        "Clicks on the menu no longer press the game button under them when you close the menu.",
+        "Win this minigame now says why it's off (no minigame, paused, already won or already over) instead of a leftover \"Done\".",
+        "ModDeck now asks the game which graphics API it runs on, so a slow first start no longer shows a wrong OpenGL warning.",
+        "Clicking the menu without dragging it no longer saves its position, so it stays centered.",
+        "The game status at the top of the menu has more room before it's cut short."
+      ]
+    },
     {
       "version": "0.1.0",
       "date": "2026-12-04",

@@ -52,10 +52,11 @@ float g_navY = -1.f;  // sliding sidebar highlight, pixels from the window top
 float g_fps = 0.f;
 float g_w = 600.f;  // width of the rows in the content column
 bool g_demo = false;
+int g_demoState = 1;  // test host: the demo minigame's MiniGameStates value, -1 for none on screen
 char g_search[64] = {};
 ImVec2 g_pos(-1.f, -1.f);  // window top-left; -1 = not placed yet
 bool g_dragging = false;
-ImVec2 g_dragOffset;
+ImVec2 g_dragOffset, g_dragStart;
 ImVec2 g_menuMin, g_menuMax;  // last drawn menu rectangle (toasts sit under it)
 float g_scrollTarget = 0.f, g_scrollSet = -1.f;
 int g_toastSerial = 0;
@@ -377,6 +378,7 @@ bool CornerPicker(const char* id, int current, int* picked) {
 enum class Kind : uint8_t { Toggle, Action, Custom };
 using CustomFn = void (*)(const Snapshot&);
 using EnableFn = bool (*)(const Snapshot&);
+using NoteFn = const char* (*)(const Snapshot&);
 
 struct Item {
   Kind kind = Kind::Toggle;
@@ -389,7 +391,7 @@ struct Item {
   Action action = Action::RefreshPlayer;
   bool confirm = true;
   EnableFn enable = nullptr;    // action: extra condition
-  const char* disabledNote = nullptr;
+  NoteFn disabledNote = nullptr;  // action: why enable says no
   CustomFn custom = nullptr;    // custom: draws its control at the cursor
   float cw = 0.f, ch = 0.f;     // custom control size (unscaled)
 };
@@ -472,7 +474,16 @@ const std::vector<Page>& Pages() {
                    Action::WinMinigame);
     win.confirm = false;
     win.enable = [](const Snapshot& s) { return !s.minigame.empty() && s.minigameState == 1; };
-    win.disabledNote = "Start a minigame first";
+    // MiniGameStates: 0 Off, 1 Play, 2 Win, 3 Fail, 4 Paused, 5 Loading.
+    win.disabledNote = [](const Snapshot& s) -> const char* {
+      if (s.minigame.empty()) return "Start a minigame first";
+      switch (s.minigameState) {
+        case 2: return "Already won";
+        case 3: return "Already over";
+        case 4: return "Unpause the minigame first";
+        default: return "Not running yet";
+      }
+    };
     p.push_back({"Minigames", &Playing, I_Gamepad,
                  {{"Every minigame",
                    {win, Toggle(F_AutoWin, "Auto-win minigames", "Wins each minigame a moment after it starts.",
@@ -606,8 +617,7 @@ void DrawRow(const Item& it, const Snapshot& s, ImVec2 p, bool first, bool last)
     if (Button("act", it.button, V(controlW, 30 * S), ready && extra, Btn::Primary, it.confirm)) PostAction(it.action);
     if (missing) st = {"Unavailable", kRed, false};
     else if (!s.runtimeReady) st = {s.gameFound ? "Loading\xE2\x80\xA6" : "Waiting for the game", kFaint, false};
-    else if (!extra && it.disabledNote) st = {it.disabledNote, kFaint, false};
-    else if (it.f != F_Count && s.count[it.f] > 0) st = {"Done", kGreen, false};
+    else if (const char* note = !extra && it.disabledNote ? it.disabledNote(s) : nullptr) st = {note, kFaint, false};
   } else {
     controlW = it.cw * S;
     ImGui::SetCursorScreenPos(V(b.x - pad - controlW, p.y + (h - it.ch * S) * 0.5f));
@@ -933,11 +943,20 @@ bool TopBar(ImDrawList* dl, const Snapshot& s, ImVec2 pos, ImVec2 end, float sid
     dl->AddLine(V(c.x + d, c.y - d), V(c.x - d, c.y + d), xc, 1.6f * S);
   }
 
+  // Breadcrumb text: Demon Hunters › Page (or the search result count). Measured first, so the live
+  // chip gets all the room the breadcrumb leaves.
+  const char* root = searching ? "Search" : "Demon Hunters";
+  char leaf[64];
+  if (searching) snprintf(leaf, sizeof(leaf), "%d result%s", results, results == 1 ? "" : "s");
+  else snprintf(leaf, sizeof(leaf), "%s", Pages()[g_page].name);
+  const float crumbW = TextSize(fReg, kBody, root).x + 8 * S + TextSize(fReg, kBody, "\xE2\x80\xBA").x + 8 * S +
+                       TextSize(fSemi, kBody, leaf).x;
+
   // Live chip, right-aligned before the close button.
   uint32_t col;
   std::string live = LiveText(s, &col);
   const float bx = x + sw + 20 * S;
-  const float chipMax = std::max(60 * S, (ca.x - 12 * S) - (bx + 200 * S));
+  const float chipMax = std::max(60 * S, (ca.x - 10 * S) - (bx + crumbW + 16 * S));
   live = Fit(fSemi, kSmall, live.c_str(), chipMax - 30 * S);
   const ImVec2 ls = TextSize(fSemi, kSmall, live.c_str());
   const float chipW = ls.x + 30 * S, chipH = 24 * S;
@@ -946,12 +965,8 @@ bool TopBar(ImDrawList* dl, const Snapshot& s, ImVec2 pos, ImVec2 end, float sid
   dl->AddCircleFilled(V(cp.x + 13 * S, cp.y + chipH * 0.5f), 3.f * S, Col(col));
   Text(dl, fSemi, kSmall, V(cp.x + 22 * S, cp.y + (chipH - ls.y) * 0.5f), Col(col), live.c_str());
 
-  // Breadcrumb: Demon Hunters › Page (or the search result count).
+  // Breadcrumb.
   const float by = pos.y + (barH - TextSize(fSemi, kBody, "A").y) * 0.5f;
-  const char* root = searching ? "Search" : "Demon Hunters";
-  char leaf[64];
-  if (searching) snprintf(leaf, sizeof(leaf), "%d result%s", results, results == 1 ? "" : "s");
-  else snprintf(leaf, sizeof(leaf), "%s", Pages()[g_page].name);
   float bxx = bx;
   Text(dl, fReg, kBody, V(bxx, by), Col(kFaint), root);
   bxx += TextSize(fReg, kBody, root).x + 8 * S;
@@ -1021,9 +1036,12 @@ void DrawMenu(const Snapshot& s) {
       g_pos = V(io.MousePos.x - g_dragOffset.x, io.MousePos.y - g_dragOffset.y);
     } else {
       g_dragging = false;
-      g_settings.menuX = static_cast<int>(g_pos.x);
-      g_settings.menuY = static_cast<int>(g_pos.y);
-      SaveSettings();
+      // Only a real move is saved: a plain click keeps the menu centred (it re-centres for a new resolution).
+      if (std::fabs(g_pos.x - g_dragStart.x) >= 1.f || std::fabs(g_pos.y - g_dragStart.y) >= 1.f) {
+        g_settings.menuX = static_cast<int>(g_pos.x);
+        g_settings.menuY = static_cast<int>(g_pos.y);
+        SaveSettings();
+      }
     }
   }
   g_pos.x = std::clamp(g_pos.x, 0.f, std::max(0.f, io.DisplaySize.x - size.x));
@@ -1100,6 +1118,7 @@ void DrawMenu(const Snapshot& s) {
       ImGui::IsMouseClicked(ImGuiMouseButton_Left)) {
     g_dragging = true;
     g_dragOffset = V(io.MousePos.x - g_pos.x, io.MousePos.y - g_pos.y);
+    g_dragStart = g_pos;
   }
   // ESC closes the menu (the search box uses it first to clear itself).
   if (g_open && !searchUsedEsc && ImGui::IsKeyPressed(ImGuiKey_Escape, false)) g_open = false;
@@ -1212,8 +1231,8 @@ void DrawToast(const Snapshot& s) {
 Snapshot DemoSnapshot() {
   Snapshot s;
   s.gameFound = s.runtimeReady = s.mainThread = s.inGame = true;
-  s.minigame = "Rhythm Game";
-  s.minigameState = 1;
+  s.minigame = g_demoState >= 0 ? "Rhythm Game" : "";
+  s.minigameState = g_demoState;
   s.hp = s.hpMax = 100;
   s.ultimate = s.ultimateMax = 12;
   s.score = 48250;
@@ -1345,6 +1364,7 @@ void Setup(float scale) {
     g_openT = 1.f;
   }
   if (GetEnvironmentVariableA("SPDHMOD_TEST_SEARCH", buf, sizeof(buf))) snprintf(g_search, sizeof(g_search), "%s", buf);
+  if (GetEnvironmentVariableA("SPDHMOD_TEST_MINIGAME_STATE", buf, sizeof(buf))) g_demoState = atoi(buf);
   LOG("menu: ready (scale %.2f)", scale);
 }
 

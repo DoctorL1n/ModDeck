@@ -36,16 +36,27 @@ HWND FindGameWindow() {
 void SetupGame(void* ok) { *static_cast<bool*>(ok) = game::Setup(); }
 
 // What the game renders with. The menu needs Direct3D 11 or 12; Unity games can also run on Vulkan
-// (or OpenGL), where no DXGI frame is ever presented.
-std::string RendererName(double sinceWindow) {
+// or OpenGL, where no DXGI frame is ever presented. unityDevice is game::GraphicsDevice(): Unity's own
+// answer once the game's main loop runs. Until then the answer is "starting", however long a first
+// start takes. Only when Unity can't be asked do the loaded modules decide, and then only the Vulkan
+// runtime counts: UnityPlayer.dll always loads opengl32.dll, whatever the game renders with.
+std::string RendererName(double sinceWindow, int unityDevice) {
   switch (render::ActiveApi()) {
     case 11: return "d3d11";
     case 12: return "d3d12";
     default: break;
   }
+  switch (unityDevice) {
+    case -1: return "starting";
+    case -2: break;
+    case 2: return "d3d11";
+    case 18: return "d3d12";
+    case 21: return "vulkan";
+    case 0: case 8: case 11: case 17: return "opengl";  // OpenGL 2, ES 2, ES 3, Core
+    default: return "unknown";
+  }
   if (render::PresentSeen() || sinceWindow < 12.0) return "starting";
   if (GetModuleHandleW(L"vulkan-1.dll")) return "vulkan";
-  if (GetModuleHandleW(L"opengl32.dll")) return "opengl";
   return "unknown";
 }
 
@@ -91,7 +102,7 @@ DWORD WINAPI InitThread(LPVOID) {
   const double windowAt = Now();
   if (!render::Install()) LOG("renderer: no hooks installed, the menu won't show");
   bool featuresReady = false;
-  WriteStatus(RendererName(0.0), featuresReady);
+  WriteStatus(RendererName(0.0, -1), featuresReady);
 
   // Wait for the IL2CPP runtime to load the game's scripts.
   bool found = false;
@@ -107,12 +118,13 @@ DWORD WINAPI InitThread(LPVOID) {
     }
     if (Now() - start > 300.0) {
       LOG(found ? "gave up waiting for the game's scripts to load" : "GameAssembly.dll never loaded; is this IN HEAT?");
+      WriteStatus(RendererName(Now() - windowAt, -2), featuresReady);
       return 0;
     }
     if (Now() - lastInstall > 1.0) {
       render::Install();  // Direct3D 12 may load after the window appears
       lastInstall = Now();
-      WriteStatus(RendererName(Now() - windowAt), featuresReady);
+      WriteStatus(RendererName(Now() - windowAt, -1), featuresReady);
     }
     Sleep(250);
   }
@@ -125,14 +137,18 @@ DWORD WINAPI InitThread(LPVOID) {
   EditSnapshot([](Snapshot& s) { s.runtimeReady = true; });
   LOG(ok ? "features ready" : "features unavailable (see above)");
   featuresReady = ok;
-  WriteStatus(RendererName(Now() - windowAt), featuresReady);
+  // Unity's answer comes from the feature hooks, so without them only the loaded modules can tell.
+  auto unityDevice = [&] { return featuresReady ? game::GraphicsDevice() : -2; };
+  WriteStatus(RendererName(Now() - windowAt, unityDevice()), featuresReady);
 
-  // Keep checking for a late Direct3D 12 device for a while, until the menu's renderer is known.
-  for (int i = 0; i < 120; ++i) {
+  // Keep the status current until the renderer is known (a first start can take minutes before its
+  // first frame), and keep checking for a late Direct3D 12 device for 30 s after that.
+  for (int i = 0; i < 1800; ++i) {
     Sleep(1000);
     render::Install();
-    WriteStatus(RendererName(Now() - windowAt), featuresReady);
-    if (render::ActiveApi() != 0 && i >= 30) break;
+    const std::string renderer = RendererName(Now() - windowAt, unityDevice());
+    WriteStatus(renderer, featuresReady);
+    if ((render::ActiveApi() != 0 && i >= 30) || renderer == "vulkan" || renderer == "opengl") break;
   }
   return 0;
 }

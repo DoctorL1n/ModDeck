@@ -34,6 +34,13 @@ struct GameApi {
   MonoMethod *getLock = nullptr, *setLock = nullptr, *getVisible = nullptr, *setVisible = nullptr;
   MonoMethod *company = nullptr, *product = nullptr, *dataPath = nullptr;
   MonoMethod* frameCount = nullptr;  // Time.frameCount: autoplay runs once per frame
+  MonoMethod* gfxDevice = nullptr;  // SystemInfo.get_graphicsDeviceType
+  // The UI's input module and its input source, turned off while the menu is open
+  MonoMethod* esCurrent = nullptr;      // EventSystem.get_current
+  MonoMethod* getComponent = nullptr;   // Component.GetComponent(Type)
+  MonoClass* inputModule = nullptr;     // BaseInputModule
+  MonoMethod* inputOverride = nullptr;  // BaseInputModule.get_inputOverride
+  MonoMethod *getEnabled = nullptr, *setEnabled = nullptr;  // Behaviour.enabled
 
   // Minigames
   MonoMethod* inPlay = nullptr;  // MiniGamesController.MiniGameInPlay()
@@ -146,7 +153,18 @@ void Resolve() {
   A.setLock = FindMethod(cursor, "set_lockState", 1);
   A.getVisible = FindMethod(cursor, "get_visible", 0);
   A.setVisible = FindMethod(cursor, "set_visible", 1);
-  LOG("unity: fps=%d cursor=%d save path=%d", A.setFps && A.setVsync, A.setLock && A.setVisible, !!A.dataPath);
+  A.gfxDevice = FindMethod(FindClass("UnityEngine", "SystemInfo"), "get_graphicsDeviceType", 0);
+  A.esCurrent = FindMethod(FindClass("UnityEngine.EventSystems", "EventSystem"), "get_current", 0);
+  A.getComponent = FindMethodArg0(FindClass("UnityEngine", "Component"), "GetComponent", 1, "System.Type");
+  A.inputModule = FindClass("UnityEngine.EventSystems", "BaseInputModule");
+  A.inputOverride = FindMethod(A.inputModule, "get_inputOverride", 0);
+  MonoClass* behaviour = FindClass("UnityEngine", "Behaviour");
+  A.getEnabled = FindMethod(behaviour, "get_enabled", 0);
+  A.setEnabled = FindMethod(behaviour, "set_enabled", 1);
+  LOG("unity: input guard=%d (input source %d)",
+      A.esCurrent && A.getComponent && A.inputModule && A.getEnabled && A.setEnabled, !!A.inputOverride);
+  LOG("unity: fps=%d cursor=%d save path=%d graphics=%d", A.setFps && A.setVsync, A.setLock && A.setVisible,
+      !!A.dataPath, !!A.gfxDevice);
   Need(A.getFps && A.setFps && A.getVsync && A.setVsync, {F_FpsUnlock}, "Application.targetFrameRate");
 
   // Minigames
@@ -774,6 +792,15 @@ void FrameImpl(void*) {
 
 std::atomic<bool> g_inTick{false};
 bool g_ready = false;
+std::atomic<int> g_gfxDevice{-1};  // see GraphicsDevice()
+
+// Unity's graphics API, for the renderer status ModDeck shows. Read once, on the main thread.
+void ReadGraphicsDevice() {
+  bool ok = true;
+  const int type = InvokeValue<int>(A.gfxDevice, nullptr, nullptr, &ok);
+  g_gfxDevice = ok ? type : -2;
+  LOG(ok ? "unity: graphics device type %d" : "unity: graphics device type unknown (%d)", type);
+}
 
 void Tick() {
   if (!g_ready || g_inTick.exchange(true)) return;
@@ -796,6 +823,7 @@ void Tick() {
       first = false;
       LOG("main thread is ticking (thread %lu)", GetCurrentThreadId());
       EditSnapshot([](Snapshot& s) { s.mainThread = true; });
+      ReadGraphicsDevice();
     }
     if (!SafeCall(TickImpl, nullptr)) {
       ++R.faults;
@@ -822,13 +850,56 @@ SetInputFn oSetInput = nullptr;
 
 bool MenuOpen() { return g_menuOpen.load(std::memory_order_relaxed); }
 
+// The UI's input module and input source while the menu has them turned off.
+std::vector<Handle> g_inputOff;
+
+void TurnOff(MonoObject* behaviour) {
+  if (!behaviour || !CallBool(A.getEnabled, behaviour)) return;  // none, or already off (by us or the game)
+  bool off = false, ok = false;
+  void* args[] = {&off};
+  Invoke(A.setEnabled, behaviour, args, &ok);
+  if (ok) g_inputOff.push_back(Hold(behaviour));
+}
+
+// While the menu is open the game's UI input module is turned off, and so is the input source it reads.
+// Skipping EventSystem.Update alone isn't enough: the game's VirtualCursorBaseInput records each button
+// press and release as it happens and only forgets them once the module has run, so a click on the menu
+// would press the game button under it when the menu closes. Turned off, the source stops listening and
+// forgets what it holds; turned back on, it starts from the buttons' current state.
+void GuardInput(bool open) {
+  if (!open) {
+    if (g_inputOff.empty()) return;
+    for (auto it = g_inputOff.rbegin(); it != g_inputOff.rend(); ++it) {  // the source before its module
+      if (MonoObject* o = Held(*it)) {
+        bool on = true;
+        void* args[] = {&on};
+        Invoke(A.setEnabled, o, args);  // an object destroyed meanwhile throws; Invoke catches it
+      }
+      Drop(*it);
+    }
+    g_inputOff.clear();
+    return;
+  }
+  if (!A.esCurrent || !A.getComponent || !A.inputModule || !A.getEnabled || !A.setEnabled) return;
+  MonoObject* es = CallObj(A.esCurrent, nullptr);
+  void* typeArgs[] = {TypeOf(A.inputModule)};
+  MonoObject* module = es && typeArgs[0] ? CallObj(A.getComponent, es, typeArgs) : nullptr;
+  if (!module) return;
+  TurnOff(module);
+  TurnOff(CallObj(A.inputOverride, module));
+}
+
 // While the menu is open the game's UI doesn't get clicks meant for the menu. Tick() still runs.
 void hkEventSystemUpdate(void* self) {
   Tick();
-  if (!MenuOpen()) oEventSystemUpdate(self);
+  const bool open = MenuOpen();
+  if (g_ready) GuardInput(open);
+  if (!open) oEventSystemUpdate(self);
 }
+// The game's time system: a second tick source, for screens without an EventSystem.
 void hkTimeUpdate(void* self) {
   Tick();
+  if (g_ready && !MenuOpen()) GuardInput(false);  // turns the UI's input back on even if no EventSystem runs
   oTimeUpdate(self);
 }
 // Rhythm game damage goes through NoteController.ChangeHP(data, -amount).
@@ -893,6 +964,7 @@ bool Setup() {
   HookMethod(FindMethod(FindClass("Naninovel", "InputSampler"), "SetInputValue", 1),
              reinterpret_cast<void*>(&hkSetInput), oSetInput, "Naninovel.InputSampler.SetInputValue");
 
+  if (!tick || !A.gfxDevice) g_gfxDevice = -2;  // nothing will ask Unity for it
   if (!tick) {
     LOG("no main-thread hook could be installed; game features are disabled");
     EditSnapshot([](Snapshot& s) {
@@ -903,5 +975,7 @@ bool Setup() {
   g_ready = true;
   return true;
 }
+
+int GraphicsDevice() { return g_gfxDevice.load(); }
 
 }  // namespace mod::game

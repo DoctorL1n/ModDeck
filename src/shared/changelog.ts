@@ -11,6 +11,17 @@ export interface AppChangelogEntry {
 
 export const APP_CHANGELOG: AppChangelogEntry[] = [
   {
+    version: '0.3.5',
+    date: '2026-12-05',
+    headline: 'A new SQUIRT GAME mod, and fixes for IN HEAT and Sex-Pop Demon Hunters.',
+    notes: [
+      'New: a mod for SQUIRT GAME (beta). Press INSERT in the game to win the minigames or have them played for you, turn on No fail, change your hearts and score, and open the whole gallery.',
+      "Sex-Pop Demon Hunters mod 0.1.1: clicks in the mod menu no longer press the game's button underneath when you close the menu, and the Win button says why it's off.",
+      'IN HEAT mod 0.3.1 and Sex-Pop Demon Hunters mod 0.1.1: ModDeck no longer shows a wrong OpenGL warning after a slow first start.',
+      'In the IN HEAT and Sex-Pop Demon Hunters menus, clicking the menu without dragging it no longer saves its position, so it stays centered.'
+    ]
+  },
+  {
     version: '0.3.4',
     date: '2026-12-05',
     headline: 'Artwork for every game, and themes that color the whole app.',

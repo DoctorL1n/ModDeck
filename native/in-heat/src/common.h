@@ -14,7 +14,7 @@
 #include <string>
 #include <vector>
 
-#define INHEATMOD_VERSION "0.3.0"
+#define INHEATMOD_VERSION "0.3.1"
 
 namespace mod {
 

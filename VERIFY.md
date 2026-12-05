@@ -17,23 +17,24 @@ For a longer description of the app, see [docs/HOW-IT-WORKS.md](docs/HOW-IT-WORK
 - **The mod DLL and `injector.exe` make no network connections.** The app only talks to the services listed under [Network](#network).
 - **Nothing starts with Windows.** There are no services, scheduled tasks, Run registry keys or browser extensions. Uninstalling from Windows Settings removes it.
 
-## Release v0.3.4
-The release is on GitHub: <https://github.com/DoctorL1n/ModDeck/releases/tag/v0.3.4>. It was built from the commit tagged `v0.3.4`.
+## Release v0.3.5
+The release is on GitHub: <https://github.com/DoctorL1n/ModDeck/releases/tag/v0.3.5>. It was built from the commit tagged `v0.3.5`.
 
 | File | What it is | SHA-256 | VirusTotal |
 |---|---|---|---|
-| `ModDeck-Setup-0.3.4.exe` | Installer (NSIS, built by electron-builder, not code-signed) | `fdb831ff363b8cc3919fe1cd43d430107494d1815ee6b33b8bc17a562354cbbc` | [report](https://www.virustotal.com/gui/file/fdb831ff363b8cc3919fe1cd43d430107494d1815ee6b33b8bc17a562354cbbc) |
-| `injector.exe` | The DLL injector. The installer puts it in `resources\bin\` | `303693698722214152565e53eda22a6a42a21b14b049d00a076953ad0d95da05` | [report](https://www.virustotal.com/gui/file/303693698722214152565e53eda22a6a42a21b14b049d00a076953ad0d95da05) |
-| `InHeatMod.dll` | The IN HEAT: Lustful Nights mod. The installer puts it in `resources\mods\in-heat\bin\` | `362f7e9ac0f8bf6719b407ce5bebf39e5ca2befe46dee35a5770c63f55666a07` | [report](https://www.virustotal.com/gui/file/362f7e9ac0f8bf6719b407ce5bebf39e5ca2befe46dee35a5770c63f55666a07) |
-| `SpdhMod.dll` | The Sex-Pop Demon Hunters mod. The installer puts it in `resources\mods\spdh\bin\` | `3f7c2178d94e524aa9bf1c7beccee559a600488338e6723eb846060cc5c36549` | [report](https://www.virustotal.com/gui/file/3f7c2178d94e524aa9bf1c7beccee559a600488338e6723eb846060cc5c36549) |
-| `ModDeck.exe` | Electron's app executable, installed to `%LOCALAPPDATA%\Programs\ModDeck\` | `11ee5a36ec9f9989090556ffe0adbe44dfb023d8a37f5c0d628fe32d8979fa1a` | [report](https://www.virustotal.com/gui/file/11ee5a36ec9f9989090556ffe0adbe44dfb023d8a37f5c0d628fe32d8979fa1a) |
+| `ModDeck-Setup-0.3.5.exe` | Installer (NSIS, built by electron-builder, not code-signed) | `2cb19d9ec5b1117d74cc3b31aa6368e8ec85591aba55bc5a586ed62131b5fa7e` | [report](https://www.virustotal.com/gui/file/2cb19d9ec5b1117d74cc3b31aa6368e8ec85591aba55bc5a586ed62131b5fa7e) |
+| `injector.exe` | The DLL injector. The installer puts it in `resources\bin\` | `961d77c9c2ca8ffd5b8ee7ad901d1f2d5a2eff20502ada465852b72eeba7ac2d` | [report](https://www.virustotal.com/gui/file/961d77c9c2ca8ffd5b8ee7ad901d1f2d5a2eff20502ada465852b72eeba7ac2d) |
+| `InHeatMod.dll` | The IN HEAT: Lustful Nights mod. The installer puts it in `resources\mods\in-heat\bin\` | `8598c562f5fe842ddaa3c1bd3b730a54aa5e44e0a8f99ec1e4c139d5c1919a48` | [report](https://www.virustotal.com/gui/file/8598c562f5fe842ddaa3c1bd3b730a54aa5e44e0a8f99ec1e4c139d5c1919a48) |
+| `SpdhMod.dll` | The Sex-Pop Demon Hunters mod. The installer puts it in `resources\mods\spdh\bin\` | `c00ec0df1de9230895e4d7ee2009e836333580c12e9bc09cc40e020f1048b3bb` | [report](https://www.virustotal.com/gui/file/c00ec0df1de9230895e4d7ee2009e836333580c12e9bc09cc40e020f1048b3bb) |
+| `SquirtGameMod.dll` | The SQUIRT GAME mod. The installer puts it in `resources\mods\squirt-game\bin\` | `483df9c66fa2fd509c1247ea82ec49eb2a968e9ac38226fbd0b350b8449ab6b5` | [report](https://www.virustotal.com/gui/file/483df9c66fa2fd509c1247ea82ec49eb2a968e9ac38226fbd0b350b8449ab6b5) |
+| `ModDeck.exe` | Electron's app executable, installed to `%LOCALAPPDATA%\Programs\ModDeck\` | `dfc901e39e642be5785bd68f25b5d25bac5292f07a7f1d2800d91ca5b31b3e0f` | [report](https://www.virustotal.com/gui/file/dfc901e39e642be5785bd68f25b5d25bac5292f07a7f1d2800d91ca5b31b3e0f) |
 
-`injector.exe`, `InHeatMod.dll` and `SpdhMod.dll` are also attached to the release as separate files. Scanners see them directly that way, instead of inside the installer's compressed archive. `SHA256SUMS.txt` on the release holds the same hashes.
+`injector.exe` and the three mod DLLs are also attached to the release as separate files. Scanners see them directly that way, instead of inside the installer's compressed archive. `SHA256SUMS.txt` on the release holds the same hashes.
 
 To check a file, run this in PowerShell and compare the hash with the table:
 
 ```powershell
-Get-FileHash .\ModDeck-Setup-0.3.4.exe -Algorithm SHA256
+Get-FileHash .\ModDeck-Setup-0.3.5.exe -Algorithm SHA256
 ```
 
 You can also look inside the installer without running it. Open it in 7-Zip, then open `$PLUGINSDIR\app-64.7z`; the program files are in that archive. To read the app's JavaScript, unpack `resources\app.asar`:
@@ -47,16 +48,21 @@ npx @electron/asar extract app.asar app-src
 - **The installer**: some scanners flag unsigned NSIS installers, or report the detection of `injector.exe` inside them.
 - **`InHeatMod.dll`**: it hooks Direct3D `Present` with MinHook to draw its menu, as overlays do. Heuristic scanners sometimes flag hooking libraries.
 - **`SpdhMod.dll`**: it draws its menu the same way. It also overwrites the first bytes of five of the game's own compiled C# methods with a jump into the mod, so the mod's code runs on the game's main thread ([`native/spdh/src/jithook.cpp`](native/spdh/src/jithook.cpp)). This happens only inside the game's process, but changing code in memory (`VirtualProtect` with execute rights) is a pattern heuristic scanners watch for.
+- **`SquirtGameMod.dll`** (from v0.3.5): the same as `SpdhMod.dll`. It draws its menu the same way and overwrites the first bytes of four of the game's compiled C# methods with a jump into the mod ([`native/squirt-game/src/jithook.cpp`](native/squirt-game/src/jithook.cpp)).
 
-### Changes since v0.3.3
-- **Artwork for games Steam hasn't cached.** When neither Steam's local library cache nor ModDeck's own cache has a game's artwork, ModDeck downloads it from Steam's CDN, as before. Newer games keep their artwork in folders with hashed names, so the fixed file names return 404. ModDeck then asks Steam's store API for the file names (`api.steampowered.com/IStoreBrowseService/GetItems/v1`, sending only the game's Steam app id) and downloads those files from the same CDN ([`src/main/media.ts`](src/main/media.ts)). The images are saved in `%APPDATA%\ModDeck\art-cache\`, as before.
-- **Interface fixes** in [`src/renderer/`](src/renderer/): every color theme now applies to all panels, a game without artwork gets a small letter icon in the sidebar, the home page card shows the game's name when Steam has no logo, empty lists say why, and "1 game" is no longer "1 games".
-- **Network list completed.** [Network](#network) now names `shared.steamstatic.com` (Steam's CDN redirects artwork downloads there) and `shared.akamai.steamstatic.com` (thumbnails in the mod request search). ModDeck has used both since v0.2.0; they were missing from the list.
-- No new files or permissions. `injector.exe`, `InHeatMod.dll` and `SpdhMod.dll` were rebuilt from unchanged source (`git diff v0.3.3 v0.3.4 -- native/ mods/` is empty). Their hashes still changed, because MSVC writes timestamps into its output.
+### Changes since v0.3.4
+- **A new mod for SQUIRT GAME.** `SquirtGameMod.dll` is new in the installer and on the release (source in [`native/squirt-game/src/`](native/squirt-game/src), features in [`mods/squirt-game/mod.json`](mods/squirt-game/mod.json)). It's built like the Sex-Pop Demon Hunters mod: the same menu, the Unity Mono API, and hooks on four of the game's compiled C# methods. It makes no network connections. [docs/HOW-IT-WORKS.md](docs/HOW-IT-WORKS.md#what-the-squirt-game-mod-dll-does) lists what it does and the files it writes.
+- **IN HEAT mod 0.3.1 and Sex-Pop Demon Hunters mod 0.1.1**, with fixes found while testing the new mod, which shares their code. Both mods now ask Unity which graphics API the game uses (`SystemInfo.graphicsDeviceType`), and a plain click on the menu no longer saves its position. While its menu is open, the Sex-Pop Demon Hunters mod turns off the game's UI input module (`Behaviour.enabled = false`), so a click on the menu can't press a game button when the menu closes.
+- **The app** changed only its version and the "What's new" text ([`src/shared/changelog.ts`](src/shared/changelog.ts)). No new permissions; the only new files are the SQUIRT GAME mod's DLL and `mod.json`. `injector.exe` was rebuilt from unchanged source (`git diff v0.3.4 v0.3.5 -- native/injector/` is empty). Its hash still changed, because MSVC writes timestamps into its output.
 
 ### Older releases
 | Release | File | SHA-256 |
 |---|---|---|
+| [v0.3.4](https://github.com/DoctorL1n/ModDeck/releases/tag/v0.3.4) | `ModDeck-Setup-0.3.4.exe` | [`fdb831ff363b8cc3919fe1cd43d430107494d1815ee6b33b8bc17a562354cbbc`](https://www.virustotal.com/gui/file/fdb831ff363b8cc3919fe1cd43d430107494d1815ee6b33b8bc17a562354cbbc) |
+| v0.3.4 | `injector.exe` | [`303693698722214152565e53eda22a6a42a21b14b049d00a076953ad0d95da05`](https://www.virustotal.com/gui/file/303693698722214152565e53eda22a6a42a21b14b049d00a076953ad0d95da05) |
+| v0.3.4 | `InHeatMod.dll` | [`362f7e9ac0f8bf6719b407ce5bebf39e5ca2befe46dee35a5770c63f55666a07`](https://www.virustotal.com/gui/file/362f7e9ac0f8bf6719b407ce5bebf39e5ca2befe46dee35a5770c63f55666a07) |
+| v0.3.4 | `SpdhMod.dll` | [`3f7c2178d94e524aa9bf1c7beccee559a600488338e6723eb846060cc5c36549`](https://www.virustotal.com/gui/file/3f7c2178d94e524aa9bf1c7beccee559a600488338e6723eb846060cc5c36549) |
+| v0.3.4 | `ModDeck.exe` | [`11ee5a36ec9f9989090556ffe0adbe44dfb023d8a37f5c0d628fe32d8979fa1a`](https://www.virustotal.com/gui/file/11ee5a36ec9f9989090556ffe0adbe44dfb023d8a37f5c0d628fe32d8979fa1a) |
 | [v0.3.3](https://github.com/DoctorL1n/ModDeck/releases/tag/v0.3.3) | `ModDeck-Setup-0.3.3.exe` | [`de05cce745c5c8fd9b56ab26330a04b18ce5a2d64ccf06b29c74b3a7af057ebc`](https://www.virustotal.com/gui/file/de05cce745c5c8fd9b56ab26330a04b18ce5a2d64ccf06b29c74b3a7af057ebc) |
 | v0.3.3 | `injector.exe` | [`8fc3b9a4609522e4218bb9558de0643b793255343ce5932c540424a99c919e72`](https://www.virustotal.com/gui/file/8fc3b9a4609522e4218bb9558de0643b793255343ce5932c540424a99c919e72) |
 | v0.3.3 | `InHeatMod.dll` | [`fa09acaebf5d9c574343a442a7f317a101dabb335ab186ab8ebff2de240b7ffa`](https://www.virustotal.com/gui/file/fa09acaebf5d9c574343a442a7f317a101dabb335ab186ab8ebff2de240b7ffa) |
@@ -102,6 +108,7 @@ npx @electron/asar extract app.asar app-src
 | Anti-cheat refusal | [`src/main/scanner/analyze.ts`](src/main/scanner/analyze.ts), [`src/main/injector.ts`](src/main/injector.ts) | `analyze.ts` looks for VAC, EasyAntiCheat, BattlEye and other anti-cheat files in the game folder. `injector.ts` refuses to load a mod into any game where it found one. |
 | What the mod does | [`native/in-heat/src/`](native/in-heat/src) | `render.cpp`: Direct3D 11/12 overlay with Dear ImGui. `game.cpp`: game changes through the Unity IL2CPP API, run on the game's main thread. `menu.cpp`: the menu. `dllmain.cpp`: startup. `common.cpp`: log and settings files. |
 | What the Sex-Pop Demon Hunters mod does | [`native/spdh/src/`](native/spdh/src) | The same layout, with `mono.cpp` (the Unity Mono API) in place of IL2CPP, and `jithook.cpp`, which hooks the game's compiled C# methods inside the game's own process. |
+| What the SQUIRT GAME mod does (v0.3.5+) | [`native/squirt-game/src/`](native/squirt-game/src) | The same layout as the Sex-Pop Demon Hunters mod. `minigames.cpp` holds what Win, Autoplay and No fail do in each of the game's six minigames. |
 | Auto-update | [`src/main/updater.ts`](src/main/updater.ts) | Reads `latest.yml` from this repository's GitHub Releases. It downloads the installer named there and runs it only if its SHA-512 matches. |
 | Online rules | [`supabase/schema.sql`](supabase/schema.sql) | The database tables and row-level security rules. Only the public "publishable" key is in the app. |
 | What gets installed | [`package.json`](package.json) → `build` | electron-builder config: the app, `injector.exe` and the `mods` folder. No other programs or drivers. |
@@ -110,7 +117,7 @@ Quick checks you can run on the source:
 
 ```powershell
 # No networking, process-launch or persistence APIs in the native code (prints nothing):
-Select-String -Path native\injector\*.cpp, native\in-heat\src\*.cpp, native\spdh\src\*.cpp -Pattern 'WinHttp|wininet|InternetOpen|URLDownload|WSAStartup|socket\(|RegSetValue|RegCreateKey|CreateService|CreateProcess|ShellExecute|WinExec'
+Select-String -Path native\injector\*.cpp, native\in-heat\src\*.cpp, native\spdh\src\*.cpp, native\squirt-game\src\*.cpp -Pattern 'WinHttp|wininet|InternetOpen|URLDownload|WSAStartup|socket\(|RegSetValue|RegCreateKey|CreateService|CreateProcess|ShellExecute|WinExec'
 
 # Every remote-process call is in injector.cpp:
 Select-String -Path native\injector\injector.cpp -Pattern 'OpenProcess|VirtualAllocEx|WriteProcessMemory|CreateRemoteThread'
@@ -118,11 +125,11 @@ Select-String -Path native\injector\injector.cpp -Pattern 'OpenProcess|VirtualAl
 
 ## Files ModDeck writes
 - App settings, login session and downloaded game artwork (`art-cache\`): `%APPDATA%\ModDeck\` (Electron's user data folder).
-- Mod logs and settings: `%LOCALAPPDATA%\ModDeck\InHeatMod\InHeatMod.log` and `%LOCALAPPDATA%\ModDeck\SpdhMod\SpdhMod.log`, each with a `settings.ini`.
+- Mod logs and settings: `%LOCALAPPDATA%\ModDeck\InHeatMod\InHeatMod.log`, `%LOCALAPPDATA%\ModDeck\SpdhMod\SpdhMod.log` and `%LOCALAPPDATA%\ModDeck\SquirtGameMod\SquirtGameMod.log`, each with a `settings.ini`.
 - Graphics API note for the app: `%LOCALAPPDATA%\ModDeck\status\<process id>.json`.
 - Downloaded updates: `%TEMP%\moddeck-update\`.
 - Downloaded mod releases (v0.3.0+): `%LOCALAPPDATA%\ModDeck\mods\<id>\<version>\`. The saved release list and news: `%APPDATA%\ModDeck\remote-catalog.json`.
-- Before any mod button changes a game save ("Unlock all", "Reset"), the IN HEAT mod copies the save files to `<game save folder>\ModDeck-backups\<date>`. Before the first stat or item change, the Sex-Pop Demon Hunters mod copies them to `%LOCALAPPDATA%\ModDeck\SpdhMod\backups\save-<date>\`.
+- Before any mod button changes a game save ("Unlock all", "Reset"), the IN HEAT mod copies the save files to `<game save folder>\ModDeck-backups\<date>`. Before the first stat or item change, the Sex-Pop Demon Hunters mod copies them to `%LOCALAPPDATA%\ModDeck\SpdhMod\backups\save-<date>\`. Before the first hearts or score change, the SQUIRT GAME mod copies them to `%LOCALAPPDATA%\ModDeck\SquirtGameMod\backups\save-<date>\`.
 
 ## Network
 There's no tracking or analytics. Only the Electron app uses the network:
@@ -146,7 +153,7 @@ Requirements:
 ```powershell
 git clone https://github.com/DoctorL1n/ModDeck
 cd ModDeck
-git checkout v0.3.4
+git checkout v0.3.5
 npm ci
 npm run dist
 ```

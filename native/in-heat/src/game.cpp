@@ -32,6 +32,7 @@ struct GameApi {
   const MethodInfo *getFps = nullptr, *setFps = nullptr, *getVsync = nullptr, *setVsync = nullptr;
   const MethodInfo *getLock = nullptr, *setLock = nullptr, *getVisible = nullptr, *setVisible = nullptr;
   const MethodInfo* dataPath = nullptr;
+  const MethodInfo* gfxDevice = nullptr;  // SystemInfo.get_graphicsDeviceType
 
   // Sanity
   FieldInfo* sanityInstance = nullptr;
@@ -249,8 +250,9 @@ void Resolve() {
   A.setLock = FindMethod(cursor, "set_lockState", 1);
   A.getVisible = FindMethod(cursor, "get_visible", 0);
   A.setVisible = FindMethod(cursor, "set_visible", 1);
-  LOG("unity: cachedPtr=%d findByType=%d findAll=%d getComponent=%d fps=%d cursor=%d", A.cachedPtr, !!A.findByType,
-      !!A.findAll, !!A.getComponent, A.setFps && A.setVsync, A.setLock && A.setVisible);
+  A.gfxDevice = FindMethod(FindClass("UnityEngine", "SystemInfo"), "get_graphicsDeviceType", 0);
+  LOG("unity: cachedPtr=%d findByType=%d findAll=%d getComponent=%d fps=%d cursor=%d graphics=%d", A.cachedPtr,
+      !!A.findByType, !!A.findAll, !!A.getComponent, A.setFps && A.setVsync, A.setLock && A.setVisible, !!A.gfxDevice);
   Need((A.findByType || A.findOfType) && A.cachedPtr >= 0,
        {F_AutoThreats, F_AutoDoors, F_InfEnergy, F_InfPsych, F_AntiCorruption, F_SmartAssign, F_GameInfo,
         F_UnlimitedMicrowave, F_InfPatience, F_CalmStaff, F_NoNoise, F_ArcadeFuses},
@@ -940,18 +942,20 @@ void Microgames(double now) {
       continue;
     }
     if (!On(f) || !R.microgameWait.Ready(mg, now, f == F_AutoMinigames ? 0.8 : 0.4)) continue;
+    bool ok = false;
     if (f == F_ArcadeBomb && A.bombResult && IsSubclassOf(ClassOf(mg), A.bombMicrogame)) {
       bool win = true;
       void* args[] = {&win};
-      Invoke(A.bombResult, mg, args);
+      Invoke(A.bombResult, mg, args, &ok);
     } else if (f == F_AutoBomb && A.jailbreakWon && IsSubclassOf(ClassOf(mg), A.jailbreak)) {
-      CallVoid(A.jailbreakWon, mg);
+      Invoke(A.jailbreakWon, mg, nullptr, &ok);
     } else {
       bool skipEvents = false;
       void* args[] = {&skipEvents};
-      Invoke(A.mgEnd, mg, args);
+      Invoke(A.mgEnd, mg, args, &ok);
     }
     R.microgameWait.Hold(mg, now + 1.5);
+    if (!ok) continue;  // the game's call failed (Invoke logs it); tried again after the wait
     Count(f);
     LOG("microgame %s (%d) handled", ClassName(ClassOf(mg)), type);
   }
@@ -977,10 +981,11 @@ void Minigames(double now) {
       continue;
     }
     if (!On(f) || !R.minigameWait.Ready(mn, now, 0.6)) continue;
-    bool win = true;
+    bool win = true, ok = false;
     void* args[] = {&win};
-    Invoke(A.mnEnd, mn, args);
+    Invoke(A.mnEnd, mn, args, &ok);
     R.minigameWait.Hold(mn, now + 1.5);
+    if (!ok) continue;  // the game's call failed (Invoke logs it); tried again after the wait
     Count(f);
     LOG("minigame %s (%d) won", ClassName(ClassOf(mn)), type);
   }
@@ -999,8 +1004,10 @@ void PlushieBomb(double now) {
     return;
   }
   if (!On(F_ArcadeBomb) || !R.bombWait.Ready(bomb, now, 0.3)) return;
-  CallVoid(A.bombDisarm, bomb);
+  bool ok = false;
+  Invoke(A.bombDisarm, bomb, nullptr, &ok);
   R.bombWait.Hold(bomb, now + 2.0);
+  if (!ok) return;  // the game's call failed (Invoke logs it); tried again after the wait
   Count(F_ArcadeBomb);
   LOG("plushie bomb disarmed");
 }
@@ -1321,6 +1328,15 @@ void TickImpl(void*) {
 
 std::atomic<bool> g_inTick{false};
 bool g_ready = false;
+std::atomic<int> g_gfxDevice{-1};  // see GraphicsDevice()
+
+// Unity's graphics API, for the renderer status ModDeck shows. Read once, on the main thread.
+void ReadGraphicsDevice() {
+  bool ok = true;
+  const int type = InvokeValue<int>(A.gfxDevice, nullptr, nullptr, &ok);
+  g_gfxDevice = ok ? type : -2;
+  LOG(ok ? "unity: graphics device type %d" : "unity: graphics device type unknown (%d)", type);
+}
 
 void Tick() {
   if (!g_ready || g_inTick.exchange(true)) return;
@@ -1332,6 +1348,7 @@ void Tick() {
       first = false;
       LOG("main thread is ticking (thread %lu)", GetCurrentThreadId());
       EditSnapshot([](Snapshot& s) { s.mainThread = true; });
+      ReadGraphicsDevice();
     }
     if (!SafeCall(TickImpl, nullptr)) {
       ++R.faults;
@@ -1448,6 +1465,7 @@ bool Setup() {
   if (galleryHooks == 0)
     EditSnapshot([](Snapshot& s) { s.avail[F_GalleryUnlock] = Avail::Missing; });
 
+  if (!tick || !A.gfxDevice) g_gfxDevice = -2;  // nothing will ask Unity for it
   if (!tick) {
     LOG("no main-thread hook could be installed; game features are disabled");
     return false;
@@ -1456,5 +1474,7 @@ bool Setup() {
   PostAction(Action::RefreshLevels);
   return true;
 }
+
+int GraphicsDevice() { return g_gfxDevice.load(); }
 
 }  // namespace mod::game

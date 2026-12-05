@@ -1,7 +1,7 @@
 {
   "id": "in-heat",
   "name": "IN HEAT Mod Menu",
-  "version": "0.3.0",
+  "version": "0.3.1",
   "description": "An in-game menu with automation, unlocks and quality-of-life tools for IN HEAT: Lustful Nights. Press INSERT in-game to open it.",
   "game": {
     "name": "IN HEAT: Lustful Nights",
@@ -201,6 +201,16 @@
     }
   ],
   "changelog": [
+    {
+      "version": "0.3.1",
+      "date": "2026-12-05",
+      "notes": [
+        "ModDeck now asks the game which graphics API it runs on, so a slow first start no longer shows a wrong OpenGL warning.",
+        "Clicking the menu without dragging it no longer saves its position, so it stays centered.",
+        "The game status at the top of the menu has more room before it's cut short.",
+        "The counters next to the auto features only count what the game accepted."
+      ]
+    },
     {
       "version": "0.3.0",
       "date": "2026-12-03",

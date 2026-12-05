@@ -14,7 +14,7 @@
 #include <string>
 #include <vector>
 
-#define SPDHMOD_VERSION "0.1.0"
+#define SPDHMOD_VERSION "0.1.1"
 
 namespace mod {
 

@@ -17,6 +17,7 @@ const assets = [
   path.join(unpacked, 'resources', 'bin', 'injector.exe'),
   path.join(unpacked, 'resources', 'mods', 'in-heat', 'bin', 'InHeatMod.dll'),
   path.join(unpacked, 'resources', 'mods', 'spdh', 'bin', 'SpdhMod.dll'),
+  path.join(unpacked, 'resources', 'mods', 'squirt-game', 'bin', 'SquirtGameMod.dll'),
 ]
 // Only listed in VERIFY.md (it's inside the installer).
 const installedOnly = [path.join(unpacked, 'ModDeck.exe')]

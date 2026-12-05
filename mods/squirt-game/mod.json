@@ -1,0 +1,114 @@
+{
+  "id": "squirt-game",
+  "name": "SQUIRT GAME Mod Menu",
+  "version": "0.1.0",
+  "description": "An in-game menu for SQUIRT GAME: win the minigames or let the mod play them for you, a no-fail mode, a hearts and score editor and the whole gallery. Press INSERT in-game to open it. The game counts the mod's wins and edits as your own, so its Steam achievements can unlock.",
+  "game": {
+    "name": "SQUIRT GAME",
+    "steamAppId": 5038160,
+    "processName": "Squirt-Game.exe",
+    "waitForModule": "mono-2.0-bdwgc.dll",
+    "injectDelayMs": 5000,
+    "graphics": {
+      "apis": [
+        "d3d11",
+        "d3d12"
+      ],
+      "launchOption": "-force-d3d11",
+      "note": "SQUIRT GAME uses DirectX 11 by default, so you only need the launch option if your game starts on Vulkan."
+    }
+  },
+  "supportedBuild": "26215190",
+  "engine": "Unity (Mono)",
+  "dll": "SquirtGameMod.dll",
+  "hotkey": "INSERT",
+  "tabs": [
+    {
+      "tab": "Minigames",
+      "icon": "gamepad",
+      "features": [
+        {
+          "name": "Win this minigame",
+          "description": "Wins the minigame on screen: Tug of War, Red Light Green Light, Honeycomb, Marbles, Numpad Puzzle or Rummage Through. The story lines inside the minigame still play; click through them as usual.",
+          "status": "beta"
+        },
+        {
+          "name": "Auto-win minigames",
+          "description": "Wins each minigame a moment after it starts. While Autoplay is on, Autoplay plays them instead.",
+          "status": "beta"
+        },
+        {
+          "name": "Autoplay",
+          "description": "Plays every minigame for you with the inputs a player gives: pulls in Tug of War, moves only on green in Red Light, picks the toy and holds the spot in Honeycomb, taps and drags the Marbles, types the Numpad code and finds the item in Rummage Through.",
+          "status": "beta"
+        },
+        {
+          "name": "No fail",
+          "description": "Tug of War's timer never runs out, Red Light never catches you and a missed marble costs no life. The other three minigames can't be lost anyway.",
+          "status": "beta"
+        }
+      ]
+    },
+    {
+      "tab": "Player",
+      "icon": "heart",
+      "features": [
+        {
+          "name": "Hearts editor",
+          "description": "Add or take away hearts with Cassie, Ronnie, Alicia, Donna and Jane. Hearts unlock minigame replays with each girl. Your save is backed up before the first change.",
+          "status": "beta"
+        },
+        {
+          "name": "Score editor",
+          "description": "Raise or lower your score, which some story choices cost. Your save is backed up before the first change.",
+          "status": "beta"
+        }
+      ]
+    },
+    {
+      "tab": "Gallery",
+      "icon": "star",
+      "features": [
+        {
+          "name": "Open the whole gallery",
+          "description": "Opens every scene, minigame replay and picture in the gallery while the switch is on. Your save isn't changed.",
+          "status": "beta"
+        }
+      ]
+    },
+    {
+      "tab": "General",
+      "icon": "sliders",
+      "features": [
+        {
+          "name": "FPS unlocker",
+          "description": "Removes the frame-rate cap and turns off V-Sync, with an optional target (60 to 240).",
+          "status": "beta"
+        },
+        {
+          "name": "FPS counter",
+          "description": "Shows your frame rate in a corner of the screen.",
+          "status": "beta"
+        },
+        {
+          "name": "Live game info",
+          "description": "Shows the current minigame, its progress, the Numpad code and your score in a corner.",
+          "status": "beta"
+        }
+      ]
+    }
+  ],
+  "changelog": [
+    {
+      "version": "0.1.0",
+      "date": "2026-12-05",
+      "notes": [
+        "First build of the mod menu: press INSERT in-game to open it.",
+        "Win, Auto-win, Autoplay and No fail cover all six minigames.",
+        "Every feature is in, marked beta until it has been tested in the game.",
+        "Hearts and score changes back up your save first (to %LOCALAPPDATA%\\ModDeck\\SquirtGameMod\\backups).",
+        "Works with both Direct3D 11 and Direct3D 12."
+      ]
+    }
+  ]
+}
