@@ -11,6 +11,17 @@ export interface AppChangelogEntry {
 
 export const APP_CHANGELOG: AppChangelogEntry[] = [
   {
+    version: '0.3.1',
+    date: '2026-12-05',
+    headline: 'Settings, with six color themes.',
+    notes: [
+      'New Settings button (the gear) at the top, between the bell and the bug report button.',
+      'Pick a theme: ModDeck, Midnight (pure black for OLED screens), Ocean, Rose, Aurora or Sunset. It changes right away and is remembered.',
+      'Turn things on or off: animations, the logo intro at startup, news pop-ups, and this "What\'s new" window after updates.',
+      'Settings are saved on this PC. "Reset to defaults" puts everything back.'
+    ]
+  },
+  {
     version: '0.3.0',
     date: '2026-12-05',
     headline: 'Mods now update without a ModDeck update, and there is a news bell.',

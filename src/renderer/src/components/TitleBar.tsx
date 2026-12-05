@@ -6,6 +6,7 @@ import { ProfileMenu } from './ProfileMenu'
 import { AppBugDialog } from './AppBugDialog'
 import { UpdateButton } from './UpdateButton'
 import { NewsButton } from './NewsPanel'
+import { SettingsButton } from './SettingsDialog'
 import { useNav } from '../state/nav'
 import { useOnline } from '../state/online'
 
@@ -42,6 +43,7 @@ export function TitleBar(): React.JSX.Element {
       <div className="titlebar-spacer" />
       <UpdateButton />
       <NewsButton />
+      <SettingsButton />
       <button className="titlebar-icon" title="Report a ModDeck bug" onClick={() => setBugOpen(true)}>
         <Bug size={17} />
       </button>

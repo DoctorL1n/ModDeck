@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react'
-import { AnimatePresence, motion } from 'motion/react'
+import { AnimatePresence, MotionConfig, motion } from 'motion/react'
+import { SettingsProvider, useSettings } from './state/settings'
 import { ToastProvider } from './state/toast'
 import { OnlineProvider, useOnline } from './state/online'
 import { RequestsProvider } from './state/requests'
@@ -65,10 +66,13 @@ function Root(): React.JSX.Element {
   useEffect(() => {
     if (!updateBusy(update)) setLaunchUpdateDone(true)
   }, [update])
+  const { settings } = useSettings()
   const [minElapsed, setMinElapsed] = useState(false)
   useEffect(() => {
-    const t = setTimeout(() => setMinElapsed(true), MIN_SPLASH_MS)
+    const t = setTimeout(() => setMinElapsed(true), settings.startupIntro ? MIN_SPLASH_MS : 0)
     return () => clearTimeout(t)
+    // Only at startup.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [])
   const showSplash =
     !lib.firstLoadDone || !minElapsed || (!lib.scan && !!lib.error) || (!launchUpdateDone && updateBusy(update)) || !online.sessionChecked
@@ -97,22 +101,32 @@ function Root(): React.JSX.Element {
   )
 }
 
+// "Animations" off in Settings: motion skips movement (fades stay), and styles.css stops CSS transitions.
+function Motion({ children }: { children: React.ReactNode }): React.JSX.Element {
+  const { settings } = useSettings()
+  return <MotionConfig reducedMotion={settings.animations ? 'user' : 'always'}>{children}</MotionConfig>
+}
+
 export default function App(): React.JSX.Element {
   return (
-    <ToastProvider>
-      <RemoteProvider>
-        <OnlineProvider>
-          <RequestsProvider>
-            <LibraryProvider>
-              <LoaderProvider>
-                <NavProvider>
-                  <Root />
-                </NavProvider>
-              </LoaderProvider>
-            </LibraryProvider>
-          </RequestsProvider>
-        </OnlineProvider>
-      </RemoteProvider>
-    </ToastProvider>
+    <SettingsProvider>
+      <Motion>
+        <ToastProvider>
+          <RemoteProvider>
+            <OnlineProvider>
+              <RequestsProvider>
+                <LibraryProvider>
+                  <LoaderProvider>
+                    <NavProvider>
+                      <Root />
+                    </NavProvider>
+                  </LoaderProvider>
+                </LibraryProvider>
+              </RequestsProvider>
+            </OnlineProvider>
+          </RemoteProvider>
+        </ToastProvider>
+      </Motion>
+    </SettingsProvider>
   )
 }

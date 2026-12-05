@@ -3,6 +3,7 @@ import { motion } from 'motion/react'
 import { Check, Sparkles } from 'lucide-react'
 import { APP_CHANGELOG, type AppChangelogEntry } from '@shared/changelog'
 import { Modal } from './Modal'
+import { readSettings } from '../state/settings'
 
 /** Versions whose "What's new" popup the user turned off with "Never show again". */
 const HIDDEN_KEY = 'moddeck.whatsNew.hidden'
@@ -41,7 +42,7 @@ export function WhatsNew(): React.JSX.Element {
       if (!live) return
       const current = APP_CHANGELOG.find((e) => e.version === info.version) ?? null
       setEntry(current ?? APP_CHANGELOG[0] ?? null)
-      if (!current || hiddenVersions().includes(current.version) || sessionStorage.getItem(CLOSED_KEY) === current.version) return
+      if (!current || !readSettings().whatsNew || hiddenVersions().includes(current.version) || sessionStorage.getItem(CLOSED_KEY) === current.version) return
       // Let the library fade in first.
       timer = setTimeout(() => live && setOpen(true), 700)
     })

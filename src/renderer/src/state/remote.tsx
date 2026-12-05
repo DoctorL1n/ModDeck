@@ -1,6 +1,7 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from 'react'
 import type { NewsEntry, RemoteState } from '@shared/types'
 import { useToast } from './toast'
+import { readSettings } from './settings'
 
 interface RemoteCtxState {
   state: RemoteState
@@ -52,6 +53,7 @@ export function RemoteProvider({ children }: { children: ReactNode }): React.JSX
     const next = new Set([...(known ?? []), ...state.news.map((n) => n.id)])
     announced.current = next
     writeIds(KNOWN_KEY, next)
+    if (!readSettings().newsPopups) return
     if (fresh.length === 1) toast({ tone: 'info', title: `New: ${fresh[0].title}`, body: 'Open the bell at the top to read it.' })
     else if (fresh.length > 1) toast({ tone: 'info', title: `${fresh.length} new updates`, body: 'Open the bell at the top to read them.' })
   }, [state.news, seen, toast])

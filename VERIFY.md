@@ -17,23 +17,23 @@ For a longer description of the app, see [docs/HOW-IT-WORKS.md](docs/HOW-IT-WORK
 - **The mod DLL and `injector.exe` make no network connections.** The app only talks to the services listed under [Network](#network).
 - **Nothing starts with Windows.** There are no services, scheduled tasks, Run registry keys or browser extensions. Uninstalling from Windows Settings removes it.
 
-## Release v0.3.0
-The release is on GitHub: <https://github.com/DoctorL1n/ModDeck/releases/tag/v0.3.0>. It was built from the commit tagged `v0.3.0`.
+## Release v0.3.1
+The release is on GitHub: <https://github.com/DoctorL1n/ModDeck/releases/tag/v0.3.1>. It was built from the commit tagged `v0.3.1`.
 
 | File | What it is | SHA-256 | VirusTotal |
 |---|---|---|---|
-| `ModDeck-Setup-0.3.0.exe` | Installer (NSIS, built by electron-builder, not code-signed) | `7d86275b0ef254a3abe97346751cde3133731ca79604a021e1e7de58677df055` | [report](https://www.virustotal.com/gui/file/7d86275b0ef254a3abe97346751cde3133731ca79604a021e1e7de58677df055) |
-| `injector.exe` | The DLL injector. The installer puts it in `resources\bin\` | `8192915398738416399ebbf8d6b5602d29cb7080de9eadc4200fa813ca7bb54f` | [report](https://www.virustotal.com/gui/file/8192915398738416399ebbf8d6b5602d29cb7080de9eadc4200fa813ca7bb54f) |
-| `InHeatMod.dll` | The IN HEAT: Lustful Nights mod. The installer puts it in `resources\mods\in-heat\bin\` | `fbbf39283c4edaad35e31517a28e61a5aa25476451cbe47c14b72aa7d3285366` | [report](https://www.virustotal.com/gui/file/fbbf39283c4edaad35e31517a28e61a5aa25476451cbe47c14b72aa7d3285366) |
-| `SpdhMod.dll` | The Sex-Pop Demon Hunters mod. The installer puts it in `resources\mods\spdh\bin\` | `6e1aef5d21279b5a976e523e330d119d0393db9edab7253885c581aa12080671` | [report](https://www.virustotal.com/gui/file/6e1aef5d21279b5a976e523e330d119d0393db9edab7253885c581aa12080671) |
-| `ModDeck.exe` | Electron's app executable, installed to `%LOCALAPPDATA%\Programs\ModDeck\` | `6649d6f3b510288980bdda26db26db1e52351bf728397bdd2682a43213e4b2e1` | [report](https://www.virustotal.com/gui/file/6649d6f3b510288980bdda26db26db1e52351bf728397bdd2682a43213e4b2e1) |
+| `ModDeck-Setup-0.3.1.exe` | Installer (NSIS, built by electron-builder, not code-signed) | `7721e2cb3ed39f15bf56b5d4848398cf72357b5e9b04fbf91280b3cea964e299` | [report](https://www.virustotal.com/gui/file/7721e2cb3ed39f15bf56b5d4848398cf72357b5e9b04fbf91280b3cea964e299) |
+| `injector.exe` | The DLL injector. The installer puts it in `resources\bin\` | `bb36971cecf9a7031b787839deb4783eb4e7e5084be91f345ecb92c23251ef00` | [report](https://www.virustotal.com/gui/file/bb36971cecf9a7031b787839deb4783eb4e7e5084be91f345ecb92c23251ef00) |
+| `InHeatMod.dll` | The IN HEAT: Lustful Nights mod. The installer puts it in `resources\mods\in-heat\bin\` | `ddc9f6cd17736e4b42dc5f9fd32c13ec4a6df1a28ac481bd4840c335d62d4a7d` | [report](https://www.virustotal.com/gui/file/ddc9f6cd17736e4b42dc5f9fd32c13ec4a6df1a28ac481bd4840c335d62d4a7d) |
+| `SpdhMod.dll` | The Sex-Pop Demon Hunters mod. The installer puts it in `resources\mods\spdh\bin\` | `5a2a037ee36d0ed4c8afd5c9ee3d6a0cc65dee1cb17a378ebb29ab3eb1bf5206` | [report](https://www.virustotal.com/gui/file/5a2a037ee36d0ed4c8afd5c9ee3d6a0cc65dee1cb17a378ebb29ab3eb1bf5206) |
+| `ModDeck.exe` | Electron's app executable, installed to `%LOCALAPPDATA%\Programs\ModDeck\` | `3fc31ec42f2c8b41638719939c20e597b81751d508872cca3f6fea9b5ff08feb` | [report](https://www.virustotal.com/gui/file/3fc31ec42f2c8b41638719939c20e597b81751d508872cca3f6fea9b5ff08feb) |
 
 `injector.exe`, `InHeatMod.dll` and `SpdhMod.dll` are also attached to the release as separate files. Scanners see them directly that way, instead of inside the installer's compressed archive. `SHA256SUMS.txt` on the release holds the same hashes.
 
 To check a file, run this in PowerShell and compare the hash with the table:
 
 ```powershell
-Get-FileHash .\ModDeck-Setup-0.3.0.exe -Algorithm SHA256
+Get-FileHash .\ModDeck-Setup-0.3.1.exe -Algorithm SHA256
 ```
 
 You can also look inside the installer without running it. Open it in 7-Zip, then open `$PLUGINSDIR\app-64.7z`; the program files are in that archive. To read the app's JavaScript, unpack `resources\app.asar`:
@@ -48,16 +48,19 @@ npx @electron/asar extract app.asar app-src
 - **`InHeatMod.dll`**: it hooks Direct3D `Present` with MinHook to draw its menu, as overlays do. Heuristic scanners sometimes flag hooking libraries.
 - **`SpdhMod.dll`**: it draws its menu the same way. It also overwrites the first bytes of five of the game's own compiled C# methods with a jump into the mod, so the mod's code runs on the game's main thread ([`native/spdh/src/jithook.cpp`](native/spdh/src/jithook.cpp)). This happens only inside the game's process, but changing code in memory (`VirtualProtect` with execute rights) is a pattern heuristic scanners watch for.
 
-### Changes since v0.2.2
-- **Signed mod updates.** A mod can now get a newer version without a new installer. ModDeck downloads it from this project's GitHub repository [DoctorL1n/ModDeck-mods](https://github.com/DoctorL1n/ModDeck-mods/releases) the first time that version is loaded. It uses a download only if the release is signed with the owner's Ed25519 key (fingerprint `821e ab8e 3df6 296f`) and the file's SHA-256 matches the signed record. The design and the reasons are in [docs/REMOTE-MODS.md](docs/REMOTE-MODS.md); the code is in [`src/main/remote/`](src/main/remote) and [`src/main/mods.ts`](src/main/mods.ts).
-- **News.** The owner can post news, shown as plain text in a bell at the top of the app.
-- **Database.** New tables `mod_releases`, `changelog_entries` and `catalog_state` in [`supabase/schema.sql`](supabase/schema.sql). Only the owner can write to them.
-- **Network.** New hosts: `github.com/DoctorL1n/ModDeck-mods/releases` and GitHub's download hosts, only when a newer mod release is published and the user loads that mod. See [Network](#network).
-- `injector.exe`, `InHeatMod.dll` and `SpdhMod.dll` were rebuilt from unchanged source (`git diff v0.2.2 v0.3.0 -- native/ mods/` is empty). Their hashes still changed, because MSVC writes timestamps into its output.
+### Changes since v0.3.0
+- **Settings window.** A gear button at the top opens Settings ([`SettingsDialog.tsx`](src/renderer/src/components/SettingsDialog.tsx), [`state/settings.tsx`](src/renderer/src/state/settings.tsx)): six color themes, and switches for animations, the startup intro, news pop-ups and the "What's new" window. The choices are saved in the app's local storage on the PC. Nothing is sent anywhere.
+- The themes are CSS variables in [`styles.css`](src/renderer/src/styles.css). No new network hosts, files or permissions.
+- `injector.exe`, `InHeatMod.dll` and `SpdhMod.dll` were rebuilt from unchanged source (`git diff v0.3.0 v0.3.1 -- native/ mods/` is empty). Their hashes still changed, because MSVC writes timestamps into its output.
 
 ### Older releases
 | Release | File | SHA-256 |
 |---|---|---|
+| [v0.3.0](https://github.com/DoctorL1n/ModDeck/releases/tag/v0.3.0) | `ModDeck-Setup-0.3.0.exe` | [`7d86275b0ef254a3abe97346751cde3133731ca79604a021e1e7de58677df055`](https://www.virustotal.com/gui/file/7d86275b0ef254a3abe97346751cde3133731ca79604a021e1e7de58677df055) |
+| v0.3.0 | `injector.exe` | [`8192915398738416399ebbf8d6b5602d29cb7080de9eadc4200fa813ca7bb54f`](https://www.virustotal.com/gui/file/8192915398738416399ebbf8d6b5602d29cb7080de9eadc4200fa813ca7bb54f) |
+| v0.3.0 | `InHeatMod.dll` | [`fbbf39283c4edaad35e31517a28e61a5aa25476451cbe47c14b72aa7d3285366`](https://www.virustotal.com/gui/file/fbbf39283c4edaad35e31517a28e61a5aa25476451cbe47c14b72aa7d3285366) |
+| v0.3.0 | `SpdhMod.dll` | [`6e1aef5d21279b5a976e523e330d119d0393db9edab7253885c581aa12080671`](https://www.virustotal.com/gui/file/6e1aef5d21279b5a976e523e330d119d0393db9edab7253885c581aa12080671) |
+| v0.3.0 | `ModDeck.exe` | [`6649d6f3b510288980bdda26db26db1e52351bf728397bdd2682a43213e4b2e1`](https://www.virustotal.com/gui/file/6649d6f3b510288980bdda26db26db1e52351bf728397bdd2682a43213e4b2e1) |
 | [v0.2.2](https://github.com/DoctorL1n/ModDeck/releases/tag/v0.2.2) | `ModDeck-Setup-0.2.2.exe` | [`d2fdf3ce2a0f44ed6aa59d3a0727b3ba6085367fe1c0a07fd59dd007b6cf0cb2`](https://www.virustotal.com/gui/file/d2fdf3ce2a0f44ed6aa59d3a0727b3ba6085367fe1c0a07fd59dd007b6cf0cb2) |
 | v0.2.2 | `injector.exe` | [`9e07ddd3f713b2781016b388429bd9d1ea8ac72140d054329983b7522cdfefaa`](https://www.virustotal.com/gui/file/9e07ddd3f713b2781016b388429bd9d1ea8ac72140d054329983b7522cdfefaa) |
 | v0.2.2 | `InHeatMod.dll` | [`ec7f3b0ba95ca3b91b6a34bddd3e74cd8da5793e75cc042a9a025dd413ebf58d`](https://www.virustotal.com/gui/file/ec7f3b0ba95ca3b91b6a34bddd3e74cd8da5793e75cc042a9a025dd413ebf58d) |
@@ -126,7 +129,7 @@ Requirements:
 ```powershell
 git clone https://github.com/DoctorL1n/ModDeck
 cd ModDeck
-git checkout v0.3.0
+git checkout v0.3.1
 npm ci
 npm run dist
 ```

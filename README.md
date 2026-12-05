@@ -17,6 +17,7 @@ A Steam-style mod loader for Windows. ModDeck finds the games installed on your 
 - **Mod status**: the mod author marks each mod Working, Testing or Broken. Players see the change live. Mods in Testing or Broken can't be loaded until they're fixed.
 - **Accounts**: sign in with Discord or continue as a guest. Signing in adds bug reports per game build and mod requests.
 - **Auto-update**: ModDeck checks GitHub Releases on launch and every 30 minutes. A "What's new" popup shows each version's changes.
+- **Settings**: the gear at the top opens Settings: six color themes, and switches for animations, the startup intro, news pop-ups and the "What's new" window.
 - **Mod updates and news**: a mod can get a new version without a ModDeck update. ModDeck downloads it from GitHub on first load and checks its signature and hash. News from the owner shows in the bell at the top. See [docs/REMOTE-MODS.md](docs/REMOTE-MODS.md).
 - **Safety**: games with anti-cheat (VAC, EasyAntiCheat, BattlEye and others) are detected and never injected into. ModDeck is for single-player games only.
 
