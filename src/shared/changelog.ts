@@ -11,6 +11,17 @@ export interface AppChangelogEntry {
 
 export const APP_CHANGELOG: AppChangelogEntry[] = [
   {
+    version: '0.3.3',
+    date: '2026-12-05',
+    headline: 'See every game with a mod, and cancel a launch any time.',
+    notes: [
+      "The Supported tab now shows every game ModDeck has a mod for, even if it isn't installed. Click one and \"Get on Steam\" opens it in Steam.",
+      'If you cancel the launch in Steam (for example in its "choose a launch option" window), ModDeck stops waiting for the game.',
+      'While Steam asks how to start the game, ModDeck tells you to pick an option in Steam. You can also click Cancel in ModDeck to stop waiting.',
+      'The changelog button has a new icon, and the buttons at the top sit closer together.'
+    ]
+  },
+  {
     version: '0.3.2',
     date: '2026-12-05',
     headline: 'Clearer mod status.',

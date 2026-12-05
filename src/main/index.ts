@@ -10,7 +10,7 @@ import { getSteamDetails } from './metadata'
 import { getMod, loadMods, prepareRemoteMod, updateDownloadedMods } from './mods'
 import { getRemoteState, notifyModsChanged, onRemoteState, startRemoteSync, syncCatalog } from './remote/catalog'
 import { checkReleaseJson } from './remote/check'
-import { getProcessStatus, loadMod } from './injector'
+import { cancelLoad, getProcessStatus, loadMod } from './injector'
 import { beginAuth } from './auth'
 import { searchSteam } from './steamSearch'
 import { downloadUpdate, getUpdateState, installUpdate, onUpdateState, skipUpdate, startUpdateCheck } from './updater'
@@ -111,6 +111,8 @@ function registerIpc(): void {
         : undefined
     return loadMod(mod, game, (p) => event.sender.send(IPC.modLoadProgress, p), prepare)
   })
+
+  ipcMain.handle(IPC.modLoadCancel, (_event, modId: unknown): boolean => cancelLoad(String(modId)))
 
   ipcMain.handle(IPC.modStatus, async (_event, modId: unknown): Promise<ProcessStatus> => {
     const mod = getMod(String(modId))

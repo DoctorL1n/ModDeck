@@ -41,12 +41,14 @@ export function TitleBar(): React.JSX.Element {
           ))}
       </nav>
       <div className="titlebar-spacer" />
-      <UpdateButton />
-      <NewsButton />
-      <SettingsButton />
-      <button className="titlebar-icon" title="Report a ModDeck bug" onClick={() => setBugOpen(true)}>
-        <Bug size={17} />
-      </button>
+      <div className="titlebar-icons">
+        <UpdateButton />
+        <NewsButton />
+        <SettingsButton />
+        <button className="titlebar-icon" title="Report a ModDeck bug" onClick={() => setBugOpen(true)}>
+          <Bug size={17} />
+        </button>
+      </div>
       <ProfileMenu />
       <AppBugDialog open={bugOpen} onClose={() => setBugOpen(false)} />
     </header>

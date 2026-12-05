@@ -39,6 +39,7 @@ export const IPC = {
   modsList: 'mods:list',
   modLoad: 'mod:load',
   modLoadProgress: 'mod:load-progress',
+  modLoadCancel: 'mod:load-cancel',
   modStatus: 'mod:status',
   openExternal: 'shell:open-external',
   openGameFolder: 'shell:open-game-folder',

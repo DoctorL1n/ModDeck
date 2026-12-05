@@ -19,7 +19,7 @@ export function Capsule({ entry, index = 0 }: { entry: Entry; index?: number }):
 
   return (
     <motion.div
-      className={`capsule ${mod ? 'supported' : 'unsupported'}`}
+      className={`capsule ${mod ? 'supported' : 'unsupported'} ${game.notInstalled ? 'missing' : ''}`}
       initial={{ opacity: 0, y: 18 }}
       animate={{ opacity: 1, y: 0, transition: { delay: Math.min(index, 14) * 0.04, duration: 0.4 } }}
       whileHover={{ y: -6, scale: 1.03, transition: spring }}
@@ -28,11 +28,18 @@ export function Capsule({ entry, index = 0 }: { entry: Entry; index?: number }):
     >
       <Art src={game.art.capsule} title={game.name} className="capsule-art" />
       <div className="capsule-shine" />
-      {health && (
-        <div className={`capsule-badge tone-${health.tone}`}>
+      {game.notInstalled ? (
+        <div className="capsule-badge tone-gray">
           <span className="dot" />
-          <span className="text">{health.label}</span>
+          <span className="text">Not installed</span>
         </div>
+      ) : (
+        health && (
+          <div className={`capsule-badge tone-${health.tone}`}>
+            <span className="dot" />
+            <span className="text">{health.label}</span>
+          </div>
+        )
       )}
       {game.antiCheat.length > 0 && (
         <div className="capsule-ac" title={`Protected by ${game.antiCheat.join(', ')}`}>
@@ -77,7 +84,7 @@ export function FeaturedCard({ entry }: { entry: Entry }): React.JSX.Element {
             </span>
           )}
           <span className="meta-sub">
-            Updated for build {health?.supportedBuild ?? '—'}
+            {game.notInstalled ? 'Not installed on this PC' : `Updated for build ${health?.supportedBuild ?? '—'}`}
             {health?.buildMatches === true && ' · up to date'}
           </span>
         </div>

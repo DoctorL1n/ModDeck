@@ -78,12 +78,12 @@ export function Home(): React.JSX.Element {
 
   return (
     <div className="home">
-      <Shelf title="Supported" subtitle="Games on your PC that ModDeck has a mod for" count={lib.supported.length}>
+      <Shelf title="Supported" subtitle="Every game ModDeck has a mod for, installed or not" count={lib.supported.length}>
         {featured ? (
           <FeaturedCard entry={featured} />
         ) : (
           <div className="shelf-empty">
-            None of your installed games have a mod yet.
+            There are no mods yet.
             <br />
             New mods show up here automatically.
           </div>

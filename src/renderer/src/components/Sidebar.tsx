@@ -1,6 +1,6 @@
 import { useMemo } from 'react'
 import { AnimatePresence, motion } from 'motion/react'
-import { Gift, HardDrive, LayoutGrid, RefreshCw, Search, ShieldAlert } from 'lucide-react'
+import { Download, FileText, HardDrive, LayoutGrid, RefreshCw, Search, ShieldAlert } from 'lucide-react'
 import { Art } from './Brand'
 import { openWhatsNew } from './WhatsNew'
 import { useLibrary } from '../state/library'
@@ -58,7 +58,7 @@ export function Sidebar(): React.JSX.Element {
               <motion.button
                 layout
                 key={`${nav.sideTab}-${e.game.id}`}
-                className={`side-item ${activeId === e.game.id ? 'active' : ''}`}
+                className={`side-item ${activeId === e.game.id ? 'active' : ''} ${e.game.notInstalled ? 'missing' : ''}`}
                 onClick={() => nav.openGame(e.game.id)}
                 initial={{ opacity: 0, x: -14 }}
                 animate={{ opacity: 1, x: 0, transition: { delay: Math.min(i, 20) * 0.018 } }}
@@ -66,7 +66,13 @@ export function Sidebar(): React.JSX.Element {
               >
                 <Art src={e.game.art.icon ?? e.game.art.capsule} title={e.game.name} className="side-icon" initial />
                 <span className="side-name">{e.game.name}</span>
-                {health && <span className={`dot tone-${health.tone}`} title={health.label} />}
+                {e.game.notInstalled ? (
+                  <span className="side-missing" title="Not installed">
+                    <Download size={13} />
+                  </span>
+                ) : (
+                  health && <span className={`dot tone-${health.tone}`} title={health.label} />
+                )}
                 {e.game.antiCheat.length > 0 && <ShieldAlert size={14} className="tone-amber" />}
               </motion.button>
             )
@@ -77,7 +83,7 @@ export function Sidebar(): React.JSX.Element {
             {nav.query
               ? 'No games match your search.'
               : nav.sideTab === 'supported'
-                ? 'None of your installed games have a mod yet.'
+                ? 'There are no mods yet.'
                 : 'Every installed game has a mod!'}
           </div>
         )}
@@ -88,8 +94,8 @@ export function Sidebar(): React.JSX.Element {
           <HardDrive size={14} />
           {lib.scan ? `${lib.scan.drives.join(' ')} · ${lib.scan.games.length} games` : 'Scanning…'}
         </span>
-        <button className="icon-btn" title="What's new in ModDeck" onClick={openWhatsNew}>
-          <Gift size={15} />
+        <button className="icon-btn" title="Changelog: what's new in ModDeck" onClick={openWhatsNew}>
+          <FileText size={15} />
         </button>
         <button className="icon-btn" title="Rescan drives" onClick={() => void lib.rescan()} disabled={lib.scanning}>
           <RefreshCw size={15} className={lib.scanning ? 'spin' : ''} />

@@ -5,6 +5,8 @@ import { readdir, readFile, rm, stat } from 'node:fs/promises'
 import { join } from 'node:path'
 import type { Game, LoadProgress, LoadResult, LoadStep, ModManifest, ProcessStatus, RendererState } from '@shared/types'
 import { exists } from './util/fs'
+import { getSteamRoots } from './scanner'
+import { watchSteamLaunch, type LaunchEnd } from './steamLaunch'
 
 export const injectorPath = (): string =>
   app.isPackaged ? join(process.resourcesPath, 'bin', 'injector.exe') : join(app.getAppPath(), 'resources', 'bin', 'injector.exe')
@@ -20,7 +22,11 @@ interface InjectorEvent {
   base?: string
 }
 
-function runInjector(args: string[], onEvent?: (e: InjectorEvent) => void): Promise<{ exitCode: number; events: InjectorEvent[] }> {
+function runInjector(
+  args: string[],
+  onEvent?: (e: InjectorEvent) => void,
+  signal?: AbortSignal
+): Promise<{ exitCode: number; events: InjectorEvent[] }> {
   return new Promise((resolve) => {
     const events: InjectorEvent[] = []
     let settled = false
@@ -44,7 +50,19 @@ function runInjector(args: string[], onEvent?: (e: InjectorEvent) => void): Prom
       done(-1)
     })
     child.on('close', (code) => done(code ?? -1))
+    // Stop waiting for the game (the launch was cancelled).
+    if (signal) {
+      if (signal.aborted) child.kill()
+      else signal.addEventListener('abort', () => child.kill(), { once: true })
+    }
   })
+}
+
+/** Titles of Steam's visible windows (Steam's launch windows are titled with the game's name). */
+async function steamWindowTitles(): Promise<string[]> {
+  const { events } = await runInjector(['windows', '--process', 'steamwebhelper.exe'])
+  const e = events.find((ev) => ev.event === 'windows') as (InjectorEvent & { titles?: unknown }) | undefined
+  return Array.isArray(e?.titles) ? e.titles.filter((t): t is string => typeof t === 'string') : []
 }
 
 const RENDERERS: RendererState[] = ['d3d11', 'd3d12', 'vulkan', 'opengl', 'starting', 'unknown']
@@ -107,6 +125,17 @@ const FRIENDLY: Record<string, string> = {
 
 const busy = new Set<string>()
 
+/** Loads that can still be stopped (before injecting), by mod id. */
+const stoppable = new Map<string, AbortController>()
+
+/** Stops waiting for the game. Returns false once the mod is being injected (or nothing is loading). */
+export function cancelLoad(modId: string): boolean {
+  const ctrl = stoppable.get(modId)
+  if (!ctrl) return false
+  ctrl.abort()
+  return true
+}
+
 /**
  * `prepare` (remote mods) runs after the first checks: it downloads and verifies the mod's DLL and
  * returns the copy to load, which may be an older one if the download failed.
@@ -149,8 +178,32 @@ export async function loadMod(
       step('done', 'The mod is already running in the game.', status.pid)
       return { ok: true, message: 'Already loaded', pid: status.pid }
     }
+    const ctrl = new AbortController()
+    stoppable.set(mod.id, ctrl)
+    // Set when Steam's launch ends without the game (cancelled in a Steam window, or failed).
+    let launchEnd: LaunchEnd | null = null
+    // Steam is showing one of its launch windows (it stays open if the player cancels here instead).
+    let steamAsking = false
+    let stopWatch = (): void => undefined
     if (!status.running) {
       step('launching', `Starting ${game.name}…`)
+      if (game.source === 'steam' && game.appId) {
+        // Start following Steam's log before asking Steam to launch, so no line is missed.
+        stopWatch = await watchSteamLaunch({
+          steamRoots: getSteamRoots(),
+          appId: game.appId,
+          gameName: game.name,
+          listWindows: steamWindowTitles,
+          onWaiting: (s) => {
+            steamAsking = s !== null
+            if (s) step('waiting-process', s === 'ShowLaunchOption' ? 'Steam is asking how to start the game. Pick an option in Steam.' : 'Steam is waiting for you in one of its windows.')
+          },
+          onEnd: (end) => {
+            launchEnd = end
+            ctrl.abort()
+          }
+        })
+      }
       await launchGame(game)
     }
 
@@ -159,10 +212,37 @@ export async function loadMod(
     if (mod.game.waitForModule) args.push('--wait-module', mod.game.waitForModule)
     args.push('--delay', String(mod.game.injectDelayMs ?? 3000))
 
-    const { exitCode, events } = await runInjector(args, (e) => {
-      if (e.event === 'found') step('waiting-init', 'Game found, waiting for it to finish loading…', e.pid)
-      else if (e.event === 'injecting') step('injecting', 'Injecting the mod…', e.pid)
-    })
+    const { exitCode, events } = await runInjector(
+      args,
+      (e) => {
+        if (e.event === 'found') {
+          stopWatch()
+          steamAsking = false
+          step('waiting-init', 'Game found, waiting for it to finish loading…', e.pid)
+        } else if (e.event === 'injecting') {
+          // Too late to stop: the mod is going into the game.
+          stoppable.delete(mod.id)
+          step('injecting', 'Injecting the mod…', e.pid)
+        }
+      },
+      ctrl.signal
+    )
+    stopWatch()
+    stoppable.delete(mod.id)
+
+    if (ctrl.signal.aborted && !events.some((e) => e.event === 'injecting')) {
+      const end = launchEnd as LaunchEnd | null
+      if (end?.reason === 'failed') return fail('LAUNCH_FAILED', `Steam couldn't start ${game.name} (${end.detail}).`)
+      return {
+        ok: false,
+        code: 'LAUNCH_CANCELLED',
+        message: end
+          ? `The launch was cancelled in Steam, so ModDeck stopped waiting for ${game.name}.`
+          : steamAsking
+            ? `ModDeck stopped waiting for ${game.name}. Close Steam's launch window too, or the game will start without the mod.`
+            : `ModDeck stopped waiting for ${game.name}.`
+      }
+    }
 
     const err = events.find((e) => e.event === 'error')
     if (err) {
@@ -177,5 +257,6 @@ export async function loadMod(
     return { ok: true, message: 'Loaded', pid }
   } finally {
     busy.delete(mod.id)
+    stoppable.delete(mod.id)
   }
 }

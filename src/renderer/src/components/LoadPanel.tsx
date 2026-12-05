@@ -18,7 +18,7 @@ type StepState = 'pending' | 'active' | 'done' | 'skipped' | 'failed'
 
 /** Animated step timeline shown under the action bar while a mod loads. */
 export function LoadPanel({ modId }: { modId: string }): React.JSX.Element {
-  const { states, dismiss } = useLoader()
+  const { states, cancel, dismiss } = useLoader()
   const st = states[modId]
   // The download step only shows for remote mods that needed one.
   const STEPS = ALL_STEPS.filter((s) => s.key !== 'downloading' || st?.history.includes('downloading'))
@@ -83,6 +83,11 @@ export function LoadPanel({ modId }: { modId: string }): React.JSX.Element {
             </div>
             <div className={`ls-foot ${st.step === 'error' ? 'error' : ''}`}>
               <span className="grow">{st.message}</span>
+              {(st.step === 'launching' || st.step === 'waiting-process' || st.step === 'waiting-init') && (
+                <button className="btn sm" onClick={() => cancel(modId)}>
+                  Cancel
+                </button>
+              )}
               {(st.step === 'error' || st.step === 'done') && (
                 <button className="btn sm" onClick={() => dismiss(modId)}>
                   Dismiss

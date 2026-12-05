@@ -344,6 +344,12 @@ img {
 .titlebar-spacer {
   flex: 1;
 }
+/* The update, news, settings and bug buttons sit close together, as one group. */
+.titlebar-icons {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+}
 .body {
   display: grid;
   grid-template-columns: var(--sidebar-w) 1fr;
@@ -633,6 +639,16 @@ img {
   background: rgba(255, 255, 255, 0.05);
   color: var(--text-0);
 }
+/* A game ModDeck has a mod for that isn't installed. */
+.side-item.missing .side-icon,
+.side-item.missing .side-name {
+  opacity: 0.55;
+}
+.side-missing {
+  display: grid;
+  place-items: center;
+  color: var(--text-2);
+}
 .side-item.active {
   background: linear-gradient(90deg, rgba(var(--accent-rgb), 0.2), rgba(var(--accent-rgb), 0.04));
   color: #fff;
@@ -824,6 +840,9 @@ img {
   height: 100%;
   object-fit: cover;
   transition: filter 0.35s;
+}
+.capsule.missing .capsule-art {
+  filter: grayscale(0.55) brightness(0.7);
 }
 .capsule.unsupported .capsule-art {
   filter: saturate(0.7) brightness(0.82);
@@ -1124,6 +1143,12 @@ img {
 .loadbtn.error {
   background: linear-gradient(180deg, #e2534f, #a8302d);
   box-shadow: 0 8px 24px rgba(226, 83, 79, 0.35);
+}
+.loadbtn.install {
+  background: linear-gradient(180deg, #3a9fe8, #1d64c2);
+  box-shadow:
+    0 8px 24px rgba(29, 100, 194, 0.35),
+    inset 0 1px 0 rgba(255, 255, 255, 0.25);
 }
 .loadbtn.disabled {
   background: var(--bg-4);
@@ -2788,7 +2813,6 @@ img {
 .upd {
   position: relative;
   height: 34px;
-  margin-right: -18px; /* sit close to the bug report button */
   display: grid;
   place-items: center;
   border-radius: 8px;
@@ -2810,6 +2834,7 @@ img {
   color: var(--red);
 }
 .upd.pill {
+  margin-right: 6px;
   padding: 0 13px;
   border-radius: 999px;
   background: var(--accent-grad);

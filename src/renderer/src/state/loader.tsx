@@ -17,6 +17,8 @@ interface LoaderState {
   states: Record<string, LoadState>
   statuses: Record<string, ProcessStatus>
   load(modId: string): Promise<void>
+  /** Stops waiting for the game (before the mod is injected). */
+  cancel(modId: string): void
   dismiss(modId: string): void
 }
 
@@ -49,7 +51,7 @@ export function LoaderProvider({ children }: { children: ReactNode }): React.JSX
 
   // Watch whether the game is running / the mod is loaded, for mods that can actually be loaded.
   const pollIds = useMemo(
-    () => supported.filter((e) => e.mod?.dllExists).map((e) => e.mod!.id),
+    () => supported.filter((e) => e.mod?.dllExists && !e.game.notInstalled).map((e) => e.mod!.id),
     [supported]
   )
   useEffect(() => {
@@ -71,6 +73,17 @@ export function LoaderProvider({ children }: { children: ReactNode }): React.JSX
       }
       const res = await window.moddeck.loadMod(modId)
       if (res.code === 'BUSY') return
+      if (res.code === 'LAUNCH_CANCELLED') {
+        // The player cancelled (in Steam or here): not an error, just go back to the Load button.
+        setStates((s) => {
+          const next = { ...s }
+          delete next[modId]
+          return next
+        })
+        toast({ tone: 'info', title: 'Launch cancelled', body: res.message })
+        void refreshStatus(modId)
+        return
+      }
       if (res.ok) {
         toast({ tone: 'success', title: 'Mod loaded', body: 'Switch to the game and open the menu with its hotkey.' })
       } else {
@@ -97,6 +110,8 @@ export function LoaderProvider({ children }: { children: ReactNode }): React.JSX
     []
   )
 
-  const value = useMemo(() => ({ states, statuses, load, dismiss }), [states, statuses, load, dismiss])
+  const cancel = useCallback((modId: string) => void window.moddeck.cancelLoad(modId), [])
+
+  const value = useMemo(() => ({ states, statuses, load, cancel, dismiss }), [states, statuses, load, cancel, dismiss])
   return <LoaderCtx.Provider value={value}>{children}</LoaderCtx.Provider>
 }

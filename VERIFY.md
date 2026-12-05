@@ -12,28 +12,28 @@ For a longer description of the app, see [docs/HOW-IT-WORKS.md](docs/HOW-IT-WORK
 - **ModDeck** is a mod loader for single-player Windows games, built with Electron. It finds installed games and loads a mod DLL into one game the user picks.
 - **The source code is complete** and matches the release. Nothing is obfuscated or packed. The Electron app code is a plain `app.asar` archive, so it can be unpacked and compared with `src/`.
 - **Mod updates (from v0.3.0)**: besides the mods in the installer, ModDeck can download a newer mod DLL from this project's GitHub repository [DoctorL1n/ModDeck-mods](https://github.com/DoctorL1n/ModDeck-mods/releases). It loads one only if the release is signed with the owner's Ed25519 key (fingerprint `821e ab8e 3df6 296f`, public key in [`src/shared/constants.ts`](src/shared/constants.ts)) and the file's SHA-256 matches the signed record. See [docs/REMOTE-MODS.md](docs/REMOTE-MODS.md). Up to v0.2.2, every mod is in the installer and nothing is downloaded except app updates.
-- **`injector.exe`** uses the standard `CreateRemoteThread` + `LoadLibraryW` DLL injection method. Trainers and many mod loaders use the same method, so some antivirus products detect it as a generic "injector" or "hacktool". It opens only the game process ModDeck names, never runs on its own, and has no network code.
+- **`injector.exe`** uses the standard `CreateRemoteThread` + `LoadLibraryW` DLL injection method. Trainers and many mod loaders use the same method, so some antivirus products detect it as a generic "injector" or "hacktool". It opens only the game process ModDeck names, never runs on its own, and has no network code. From v0.3.3 it can also list the titles of Steam's windows, so ModDeck notices a cancelled Steam launch.
 - **ModDeck refuses games with anti-cheat** (VAC, EasyAntiCheat, BattlEye and others). Mods are for single-player games only.
 - **The mod DLL and `injector.exe` make no network connections.** The app only talks to the services listed under [Network](#network).
 - **Nothing starts with Windows.** There are no services, scheduled tasks, Run registry keys or browser extensions. Uninstalling from Windows Settings removes it.
 
-## Release v0.3.2
-The release is on GitHub: <https://github.com/DoctorL1n/ModDeck/releases/tag/v0.3.2>. It was built from the commit tagged `v0.3.2`.
+## Release v0.3.3
+The release is on GitHub: <https://github.com/DoctorL1n/ModDeck/releases/tag/v0.3.3>. It was built from the commit tagged `v0.3.3`.
 
 | File | What it is | SHA-256 | VirusTotal |
 |---|---|---|---|
-| `ModDeck-Setup-0.3.2.exe` | Installer (NSIS, built by electron-builder, not code-signed) | `5546470cb9d5ee0a2f63a3a0864fc894b9ef2458c6751e369233428726b17370` | [report](https://www.virustotal.com/gui/file/5546470cb9d5ee0a2f63a3a0864fc894b9ef2458c6751e369233428726b17370) |
-| `injector.exe` | The DLL injector. The installer puts it in `resources\bin\` | `b2ab9243c0d558dddcc0f96ba7b7acfa6389d07d6c0f79c52b7f45d508697dd3` | [report](https://www.virustotal.com/gui/file/b2ab9243c0d558dddcc0f96ba7b7acfa6389d07d6c0f79c52b7f45d508697dd3) |
-| `InHeatMod.dll` | The IN HEAT: Lustful Nights mod. The installer puts it in `resources\mods\in-heat\bin\` | `deb9eabc196f486e228b5fe7e76acd1c15f5d7caa90f1578c71f0629d52eb275` | [report](https://www.virustotal.com/gui/file/deb9eabc196f486e228b5fe7e76acd1c15f5d7caa90f1578c71f0629d52eb275) |
-| `SpdhMod.dll` | The Sex-Pop Demon Hunters mod. The installer puts it in `resources\mods\spdh\bin\` | `6b3b82ed92d140b8434c8d5d1637b9749fb1315aaa3ada8e25083745ee125b53` | [report](https://www.virustotal.com/gui/file/6b3b82ed92d140b8434c8d5d1637b9749fb1315aaa3ada8e25083745ee125b53) |
-| `ModDeck.exe` | Electron's app executable, installed to `%LOCALAPPDATA%\Programs\ModDeck\` | `dea165c99b57a424f6722f9b4d28281815c549f55a4ddaf15750cbc9c6e501b9` | [report](https://www.virustotal.com/gui/file/dea165c99b57a424f6722f9b4d28281815c549f55a4ddaf15750cbc9c6e501b9) |
+| `ModDeck-Setup-0.3.3.exe` | Installer (NSIS, built by electron-builder, not code-signed) | `de05cce745c5c8fd9b56ab26330a04b18ce5a2d64ccf06b29c74b3a7af057ebc` | [report](https://www.virustotal.com/gui/file/de05cce745c5c8fd9b56ab26330a04b18ce5a2d64ccf06b29c74b3a7af057ebc) |
+| `injector.exe` | The DLL injector. The installer puts it in `resources\bin\` | `8fc3b9a4609522e4218bb9558de0643b793255343ce5932c540424a99c919e72` | [report](https://www.virustotal.com/gui/file/8fc3b9a4609522e4218bb9558de0643b793255343ce5932c540424a99c919e72) |
+| `InHeatMod.dll` | The IN HEAT: Lustful Nights mod. The installer puts it in `resources\mods\in-heat\bin\` | `fa09acaebf5d9c574343a442a7f317a101dabb335ab186ab8ebff2de240b7ffa` | [report](https://www.virustotal.com/gui/file/fa09acaebf5d9c574343a442a7f317a101dabb335ab186ab8ebff2de240b7ffa) |
+| `SpdhMod.dll` | The Sex-Pop Demon Hunters mod. The installer puts it in `resources\mods\spdh\bin\` | `2ae40b13bb820286907c94a68dc4e27319f495c99282493cd88672bcb367f513` | [report](https://www.virustotal.com/gui/file/2ae40b13bb820286907c94a68dc4e27319f495c99282493cd88672bcb367f513) |
+| `ModDeck.exe` | Electron's app executable, installed to `%LOCALAPPDATA%\Programs\ModDeck\` | `b6417181d94b8695eb5deeb9bb1806ac5217a6829f0746af36b99e753fb5a300` | [report](https://www.virustotal.com/gui/file/b6417181d94b8695eb5deeb9bb1806ac5217a6829f0746af36b99e753fb5a300) |
 
 `injector.exe`, `InHeatMod.dll` and `SpdhMod.dll` are also attached to the release as separate files. Scanners see them directly that way, instead of inside the installer's compressed archive. `SHA256SUMS.txt` on the release holds the same hashes.
 
 To check a file, run this in PowerShell and compare the hash with the table:
 
 ```powershell
-Get-FileHash .\ModDeck-Setup-0.3.2.exe -Algorithm SHA256
+Get-FileHash .\ModDeck-Setup-0.3.3.exe -Algorithm SHA256
 ```
 
 You can also look inside the installer without running it. Open it in 7-Zip, then open `$PLUGINSDIR\app-64.7z`; the program files are in that archive. To read the app's JavaScript, unpack `resources\app.asar`:
@@ -48,14 +48,20 @@ npx @electron/asar extract app.asar app-src
 - **`InHeatMod.dll`**: it hooks Direct3D `Present` with MinHook to draw its menu, as overlays do. Heuristic scanners sometimes flag hooking libraries.
 - **`SpdhMod.dll`**: it draws its menu the same way. It also overwrites the first bytes of five of the game's own compiled C# methods with a jump into the mod, so the mod's code runs on the game's main thread ([`native/spdh/src/jithook.cpp`](native/spdh/src/jithook.cpp)). This happens only inside the game's process, but changing code in memory (`VirtualProtect` with execute rights) is a pattern heuristic scanners watch for.
 
-### Changes since v0.3.1
-- **Mod status.** A mod with no status from the owner now shows "Status not set" instead of "Working" ([`src/renderer/src/lib/health.ts`](src/renderer/src/lib/health.ts)). It can still be loaded. When ModDeck can't read the statuses (offline), it shows the mod as Working, as before. The Owner Panel says what players see for a mod with no published status.
-- A layout fix on the game page. No new network hosts, files or permissions.
-- `injector.exe`, `InHeatMod.dll` and `SpdhMod.dll` were rebuilt from unchanged source (`git diff v0.3.1 v0.3.2 -- native/ mods/` is empty). Their hashes still changed, because MSVC writes timestamps into its output.
+### Changes since v0.3.2
+- **`injector.exe` has a new `windows` command** ([`native/injector/injector.cpp`](native/injector/injector.cpp), `Windows()`). It finds processes by name with a Toolhelp snapshot and lists the titles of their visible top-level windows with `EnumWindows` and `GetWindowTextW`. It doesn't open those processes or read their memory. The app runs it only as `injector.exe windows --process steamwebhelper.exe`, and only while Steam is waiting for the player during a launch that ModDeck started. The injection code is unchanged.
+- **Cancelled Steam launches.** While ModDeck waits for a Steam game it started, it reads the new lines of Steam's log (`<Steam folder>\logs\console_log.txt`) once a second. When Steam's launch window (for example "choose a launch option") closes and Steam doesn't go on with the launch, ModDeck stops waiting ([`src/main/steamLaunch.ts`](src/main/steamLaunch.ts)). It writes nothing and sends nothing anywhere. The load panel also has a Cancel button.
+- **Games that aren't installed** now show in the Supported tab, with artwork from the Steam hosts already listed under [Network](#network) ([`src/renderer/src/state/library.tsx`](src/renderer/src/state/library.tsx)). Their page has a button that opens the game in the Steam client (`steam://store/<app id>`).
+- No new network hosts, files or permissions. `InHeatMod.dll` and `SpdhMod.dll` were rebuilt from unchanged source (`git diff v0.3.2 v0.3.3 -- native/in-heat native/spdh mods/` is empty). Their hashes still changed, because MSVC writes timestamps into its output.
 
 ### Older releases
 | Release | File | SHA-256 |
 |---|---|---|
+| [v0.3.2](https://github.com/DoctorL1n/ModDeck/releases/tag/v0.3.2) | `ModDeck-Setup-0.3.2.exe` | [`5546470cb9d5ee0a2f63a3a0864fc894b9ef2458c6751e369233428726b17370`](https://www.virustotal.com/gui/file/5546470cb9d5ee0a2f63a3a0864fc894b9ef2458c6751e369233428726b17370) |
+| v0.3.2 | `injector.exe` | [`b2ab9243c0d558dddcc0f96ba7b7acfa6389d07d6c0f79c52b7f45d508697dd3`](https://www.virustotal.com/gui/file/b2ab9243c0d558dddcc0f96ba7b7acfa6389d07d6c0f79c52b7f45d508697dd3) |
+| v0.3.2 | `InHeatMod.dll` | [`deb9eabc196f486e228b5fe7e76acd1c15f5d7caa90f1578c71f0629d52eb275`](https://www.virustotal.com/gui/file/deb9eabc196f486e228b5fe7e76acd1c15f5d7caa90f1578c71f0629d52eb275) |
+| v0.3.2 | `SpdhMod.dll` | [`6b3b82ed92d140b8434c8d5d1637b9749fb1315aaa3ada8e25083745ee125b53`](https://www.virustotal.com/gui/file/6b3b82ed92d140b8434c8d5d1637b9749fb1315aaa3ada8e25083745ee125b53) |
+| v0.3.2 | `ModDeck.exe` | [`dea165c99b57a424f6722f9b4d28281815c549f55a4ddaf15750cbc9c6e501b9`](https://www.virustotal.com/gui/file/dea165c99b57a424f6722f9b4d28281815c549f55a4ddaf15750cbc9c6e501b9) |
 | [v0.3.1](https://github.com/DoctorL1n/ModDeck/releases/tag/v0.3.1) | `ModDeck-Setup-0.3.1.exe` | [`7721e2cb3ed39f15bf56b5d4848398cf72357b5e9b04fbf91280b3cea964e299`](https://www.virustotal.com/gui/file/7721e2cb3ed39f15bf56b5d4848398cf72357b5e9b04fbf91280b3cea964e299) |
 | v0.3.1 | `injector.exe` | [`bb36971cecf9a7031b787839deb4783eb4e7e5084be91f345ecb92c23251ef00`](https://www.virustotal.com/gui/file/bb36971cecf9a7031b787839deb4783eb4e7e5084be91f345ecb92c23251ef00) |
 | v0.3.1 | `InHeatMod.dll` | [`ddc9f6cd17736e4b42dc5f9fd32c13ec4a6df1a28ac481bd4840c335d62d4a7d`](https://www.virustotal.com/gui/file/ddc9f6cd17736e4b42dc5f9fd32c13ec4a6df1a28ac481bd4840c335d62d4a7d) |
@@ -84,7 +90,8 @@ npx @electron/asar extract app.asar app-src
 
 | What to check | File | What you'll find |
 |---|---|---|
-| The injection | [`native/injector/injector.cpp`](native/injector/injector.cpp) (260 lines) | Finds the game by process name and waits until the game has loaded its script runtime (`GameAssembly.dll` or `mono-2.0-bdwgc.dll`). Then it calls `OpenProcess` → `VirtualAllocEx` → `WriteProcessMemory` (only the DLL's path) → `CreateRemoteThread(LoadLibraryW)`, and frees the memory. Output is JSON lines for the app. |
+| The injection | [`native/injector/injector.cpp`](native/injector/injector.cpp) (306 lines) | Finds the game by process name and waits until the game has loaded its script runtime (`GameAssembly.dll` or `mono-2.0-bdwgc.dll`). Then it calls `OpenProcess` → `VirtualAllocEx` → `WriteProcessMemory` (only the DLL's path) → `CreateRemoteThread(LoadLibraryW)`, and frees the memory. The `windows` command (v0.3.3+) only lists window titles. Output is JSON lines for the app. |
+| Following a Steam launch (v0.3.3+) | [`src/main/steamLaunch.ts`](src/main/steamLaunch.ts) | Reads new lines of Steam's `logs\console_log.txt` and, while Steam waits for the player, the titles of Steam's windows, to notice a cancelled launch. Reads only. |
 | Which DLL is loaded | [`src/main/mods.ts`](src/main/mods.ts), [`src/main/injector.ts`](src/main/injector.ts) | The app passes a DLL from its own `resources\mods\<id>\bin\` folder, named in that mod's `mod.json`. From v0.3.0 it can instead pass a newer signed release from `%LOCALAPPDATA%\ModDeck\mods\<id>\<version>\`, after checking its SHA-256 again. |
 | Mod updates (v0.3.0+) | [`src/main/remote/`](src/main/remote) | `release.ts` checks the Ed25519 signature and the record's fields. `store.ts` downloads from GitHub only, enforces the signed size and checks the SHA-256. `catalog.ts` reads the release list from Supabase. |
 | Anti-cheat refusal | [`src/main/scanner/analyze.ts`](src/main/scanner/analyze.ts), [`src/main/injector.ts`](src/main/injector.ts) | `analyze.ts` looks for VAC, EasyAntiCheat, BattlEye and other anti-cheat files in the game folder. `injector.ts` refuses to load a mod into any game where it found one. |
@@ -134,7 +141,7 @@ Requirements:
 ```powershell
 git clone https://github.com/DoctorL1n/ModDeck
 cd ModDeck
-git checkout v0.3.2
+git checkout v0.3.3
 npm ci
 npm run dist
 ```

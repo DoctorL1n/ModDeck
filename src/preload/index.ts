@@ -16,6 +16,7 @@ const api: ModDeckApi = {
   listMods: () => ipcRenderer.invoke(IPC.modsList),
   loadMod: (modId) => ipcRenderer.invoke(IPC.modLoad, modId),
   onLoadProgress: (cb) => listen<LoadProgress>(IPC.modLoadProgress, cb),
+  cancelLoad: (modId) => ipcRenderer.invoke(IPC.modLoadCancel, modId),
   modStatus: (modId) => ipcRenderer.invoke(IPC.modStatus, modId),
   openExternal: (url) => ipcRenderer.invoke(IPC.openExternal, url),
   openGameFolder: (gameId) => ipcRenderer.invoke(IPC.openGameFolder, gameId),

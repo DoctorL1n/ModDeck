@@ -36,6 +36,11 @@ export interface Game {
   antiCheat: string[]
   executable?: string
   art: GameArt
+  /**
+   * Set by the renderer for a game ModDeck has a mod for that isn't on this PC. It's listed under
+   * Supported so players see every mod, but there's nothing to load until it's installed.
+   */
+  notInstalled?: boolean
 }
 
 export type ScanPhase = 'drives' | 'steam' | 'drive-scan' | 'epic' | 'gog' | 'analyze' | 'done'
@@ -218,6 +223,8 @@ export interface ModDeckApi {
   listMods(): Promise<ModManifest[]>
   loadMod(modId: string): Promise<LoadResult>
   onLoadProgress(cb: (p: LoadProgress) => void): () => void
+  /** Stops waiting for the game while a mod loads. False once it's being injected. */
+  cancelLoad(modId: string): Promise<boolean>
   modStatus(modId: string): Promise<ProcessStatus>
   openExternal(url: string): Promise<void>
   openGameFolder(gameId: string): Promise<void>

@@ -6,9 +6,9 @@ A Steam-style mod loader for Windows. ModDeck finds the games installed on your 
 
 ## Features
 - **Library**: Steam-like shelves and grid with real artwork (from Steam's local cache, with a CDN fallback). Steam, Epic, GOG and loose game folders on every drive are found.
-- **Supported / Unsupported tabs** with search. Click a game to open its page.
+- **Supported / Unsupported tabs** with search. Click a game to open its page. Supported lists every game that has a mod, including games you don't have installed, with a button to get them on Steam.
 - **Game page**:
-  - a Load button with live step-by-step progress;
+  - a Load button with live step-by-step progress. If you cancel the launch in Steam, or click Cancel, ModDeck stops waiting for the game;
   - the mod's features, grouped by game mode;
   - developer, publisher and Steam store link;
   - the mod author;

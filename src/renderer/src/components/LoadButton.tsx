@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react'
 import { AnimatePresence, motion } from 'motion/react'
-import { Ban, Check, FlaskConical, Hammer, Loader2, Play, ShieldAlert, X } from 'lucide-react'
+import { Ban, Check, Download, FlaskConical, Hammer, Loader2, Play, ShieldAlert, X } from 'lucide-react'
 import type { LoadStep } from '@shared/types'
 import type { Entry } from '../state/library'
 import { useLoader } from '../state/loader'
@@ -18,7 +18,7 @@ const STEP_LABEL: Partial<Record<LoadStep, string>> = {
 }
 
 type Variant = 'hero' | 'square' | 'capsule'
-type Kind = 'idle' | 'busy' | 'loaded' | 'error' | 'disabled'
+type Kind = 'idle' | 'busy' | 'loaded' | 'error' | 'disabled' | 'install'
 
 export function useLoadButtonState(entry: Entry): { kind: Kind; label: string; Icon: typeof Play; hint: string } {
   const { states, statuses } = useLoader()
@@ -39,6 +39,11 @@ export function useLoadButtonState(entry: Entry): { kind: Kind; label: string; I
     return game.antiCheat.length
       ? { kind: 'disabled', label: 'PROTECTED', Icon: ShieldAlert, hint: 'Anti-cheat protected games are never modded.' }
       : { kind: 'disabled', label: 'NO MOD YET', Icon: Ban, hint: 'There is no mod for this game yet.' }
+  }
+  if (game.notInstalled) {
+    return game.appId
+      ? { kind: 'install', label: 'GET ON STEAM', Icon: Download, hint: `${game.name} isn't installed. Opens it in Steam, where you can install or buy it.` }
+      : { kind: 'disabled', label: 'NOT INSTALLED', Icon: Ban, hint: `${game.name} isn't installed on this PC.` }
   }
   if (!mod.dllExists) return { kind: 'disabled', label: 'IN DEVELOPMENT', Icon: Hammer, hint: 'The mod is still being built.' }
   if (st && st.step !== 'done' && st.step !== 'error') {
@@ -65,9 +70,10 @@ export function LoadButton({ entry, variant = 'hero' }: { entry: Entry; variant?
       disabled={kind === 'disabled' || kind === 'busy'}
       onClick={(e) => {
         e.stopPropagation()
-        if (entry.mod && (kind === 'idle' || kind === 'error')) void load(entry.mod.id)
+        if (kind === 'install' && entry.game.appId) void window.moddeck.openExternal(`steam://store/${entry.game.appId}`)
+        else if (entry.mod && (kind === 'idle' || kind === 'error')) void load(entry.mod.id)
       }}
-      whileTap={kind === 'idle' ? { scale: 0.96 } : undefined}
+      whileTap={kind === 'idle' || kind === 'install' ? { scale: 0.96 } : undefined}
       animate={kind === 'error' ? { x: [0, -8, 8, -5, 5, 0] } : { x: 0 }}
       transition={{ duration: 0.4 }}
     >

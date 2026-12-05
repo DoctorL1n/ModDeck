@@ -3,6 +3,10 @@
 //   injector.exe status --process "IN HEAT.exe" --dll "C:\...\InHeatMod.dll"
 //   injector.exe inject --process "IN HEAT.exe" --dll "C:\...\InHeatMod.dll"
 //                       [--timeout 180000] [--wait-module GameAssembly.dll] [--delay 5000]
+//   injector.exe windows --process steamwebhelper.exe
+//
+// `windows` lists the titles of the visible top-level windows of every process with that name. ModDeck
+// uses it to see whether a Steam launch window (e.g. "choose a launch option") is still open.
 //
 // Every line on stdout is one JSON event, read by the ModDeck app (src/main/injector.ts).
 
@@ -11,8 +15,12 @@
 #include <windows.h>
 #include <tlhelp32.h>
 
+#include <algorithm>
 #include <cstdio>
 #include <string>
+#include <vector>
+
+#pragma comment(lib, "user32.lib")
 
 namespace {
 
@@ -145,6 +153,43 @@ int Status(const Args& a) {
   return 0;
 }
 
+struct WindowList {
+  std::vector<DWORD> pids;
+  std::string titles;
+};
+
+BOOL CALLBACK CollectWindow(HWND hwnd, LPARAM param) {
+  auto* list = reinterpret_cast<WindowList*>(param);
+  if (!IsWindowVisible(hwnd)) return TRUE;
+  DWORD pid = 0;
+  GetWindowThreadProcessId(hwnd, &pid);
+  if (std::find(list->pids.begin(), list->pids.end(), pid) == list->pids.end()) return TRUE;
+  wchar_t title[512];
+  const int n = GetWindowTextW(hwnd, title, 512);
+  if (n <= 0) return TRUE;
+  if (!list->titles.empty()) list->titles += ",";
+  list->titles += Json(Utf8(std::wstring(title, static_cast<size_t>(n))));
+  return TRUE;
+}
+
+int Windows(const Args& a) {
+  WindowList list;
+  HANDLE snap = CreateToolhelp32Snapshot(TH32CS_SNAPPROCESS, 0);
+  if (snap != INVALID_HANDLE_VALUE) {
+    PROCESSENTRY32W pe{};
+    pe.dwSize = sizeof(pe);
+    if (Process32FirstW(snap, &pe)) {
+      do {
+        if (IEquals(pe.szExeFile, a.process.c_str())) list.pids.push_back(pe.th32ProcessID);
+      } while (Process32NextW(snap, &pe));
+    }
+    CloseHandle(snap);
+  }
+  if (!list.pids.empty()) EnumWindows(CollectWindow, reinterpret_cast<LPARAM>(&list));
+  Emit("windows", "\"titles\":[" + list.titles + "]");
+  return 0;
+}
+
 int Inject(const Args& a) {
   wchar_t full[MAX_PATH * 2];
   if (a.dll.empty() || GetFullPathNameW(a.dll.c_str(), MAX_PATH * 2, full, nullptr) == 0) {
@@ -252,9 +297,10 @@ int Inject(const Args& a) {
 int wmain(int argc, wchar_t** argv) {
   Args args;
   if (!ParseArgs(argc, argv, args)) {
-    return Fail("BAD_ARGS", L"usage: injector.exe <status|inject> --process <exe> --dll <path> [--timeout ms] [--wait-module name] [--delay ms]");
+    return Fail("BAD_ARGS", L"usage: injector.exe <status|inject|windows> --process <exe> [--dll <path>] [--timeout ms] [--wait-module name] [--delay ms]");
   }
   if (args.command == L"status") return Status(args);
   if (args.command == L"inject") return Inject(args);
+  if (args.command == L"windows") return Windows(args);
   return Fail("BAD_ARGS", L"Unknown command.");
 }

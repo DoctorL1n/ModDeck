@@ -8,7 +8,7 @@ This page explains what ModDeck and its mods do on your PC. Use it to check a do
 | File | What it is | Source |
 |---|---|---|
 | `ModDeck.exe` + `resources\app.asar` | The ModDeck app (Electron, React, TypeScript) | `src/` |
-| `resources\bin\injector.exe` | Small helper that loads a mod DLL into a running game | `native/injector/injector.cpp` |
+| `resources\bin\injector.exe` | Small helper that loads a mod DLL into a running game. It also lists Steam's window titles (see [Following a Steam launch](#following-a-steam-launch-from-v033)) | `native/injector/injector.cpp` |
 | `resources\mods\in-heat\bin\InHeatMod.dll` | The IN HEAT: Lustful Nights mod (in-game menu) | `native/in-heat/src/` |
 | `resources\mods\in-heat\mod.json` | Feature list and settings shown on the game page | `mods/in-heat/mod.json` |
 | `resources\mods\spdh\bin\SpdhMod.dll` | The Sex-Pop Demon Hunters mod (in-game menu) | `native/spdh/src/` |
@@ -25,6 +25,15 @@ ModDeck loads mods into the game's process with the standard Windows **DLL injec
 Antivirus heuristics flag this API pattern, so `injector.exe` can show up as a generic "injector" or "hacktool" detection. That's a false positive: it only touches the game process the user chose, and only loads DLLs that ship with ModDeck or signed mod updates from ModDeck's own GitHub repository (see below).
 
 ModDeck **refuses** games that have anti-cheat (VAC, EasyAntiCheat, BattlEye and others are detected in the install folder). It only loads mods into single-player games.
+
+## Following a Steam launch (from v0.3.3)
+When ModDeck starts a Steam game, Steam may show a window first, such as "choose a launch option". If the player cancels that window, ModDeck should stop waiting for the game. To see this, ModDeck follows the launch:
+
+1. It reads the new lines of Steam's own log, `<Steam folder>\logs\console_log.txt`, once a second. Steam writes each launch step there, for example when it waits for the player or starts the game.
+2. Steam writes nothing when a window is cancelled. So while Steam waits for the player, ModDeck runs `injector.exe windows --process steamwebhelper.exe` once a second. This lists the titles of Steam's visible windows with `EnumWindows` and `GetWindowTextW`. It doesn't open Steam's process or read its memory.
+3. When the window titled with the game's name closes and Steam doesn't go on with the launch, ModDeck stops waiting and says the launch was cancelled.
+
+It stops following the launch as soon as the game is running. ModDeck only reads here: it writes nothing and sends nothing anywhere. The code is in `src/main/steamLaunch.ts`.
 
 ## What the IN HEAT mod DLL does
 - Draws an in-game menu with Dear ImGui by hooking the game's Direct3D 11/12 `Present` call (MinHook).
@@ -90,7 +99,7 @@ MSVC and Electron builds embed timestamps, so a rebuild won't be byte-for-byte i
 Each release lists SHA-256 hashes of its files. To check a download:
 
 ```powershell
-Get-FileHash .\ModDeck-Setup-0.3.2.exe -Algorithm SHA256
+Get-FileHash .\ModDeck-Setup-0.3.3.exe -Algorithm SHA256
 ```
 
 You can also upload the file to https://www.virustotal.com and compare the result with the report linked on the release.

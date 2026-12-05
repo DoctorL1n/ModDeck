@@ -1,6 +1,7 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from 'react'
 import type { Game, GameDetails, ModManifest, ScanProgress, ScanResult } from '@shared/types'
 import { modMatchesGame } from '@shared/match'
+import { steamArt } from '../lib/steam'
 
 export interface Entry {
   game: Game
@@ -28,6 +29,26 @@ export const useLibrary = (): LibraryState => useContext(LibraryCtx)!
 const byRecent = (a: Entry, b: Entry): number =>
   (b.game.lastPlayed ?? 0) - (a.game.lastPlayed ?? 0) || a.game.name.localeCompare(b.game.name)
 
+/** The game of a mod that isn't installed on this PC, with its Steam art. */
+function notInstalledGame(mod: ModManifest): Game {
+  const appId = mod.game.steamAppId
+  const art = appId
+    ? { capsule: steamArt(appId, 'capsule'), hero: steamArt(appId, 'hero'), logo: steamArt(appId, 'logo'), header: steamArt(appId, 'header'), icon: steamArt(appId, 'icon') }
+    : {}
+  return {
+    id: appId ? `steam:${appId}` : `mod:${mod.id}`,
+    source: appId ? 'steam' : 'local',
+    appId,
+    name: mod.game.name,
+    installDir: '',
+    drive: '',
+    engine: mod.engine,
+    antiCheat: [],
+    art,
+    notInstalled: true
+  }
+}
+
 export function LibraryProvider({ children }: { children: ReactNode }): React.JSX.Element {
   const [firstLoadDone, setFirstLoadDone] = useState(false)
   const [scanning, setScanning] = useState(false)
@@ -50,7 +71,8 @@ export function LibraryProvider({ children }: { children: ReactNode }): React.JS
       const [result, modList] = await Promise.all([window.moddeck.scan(), window.moddeck.listMods()])
       setScan(result)
       setMods(modList)
-      const ids = result.games.filter((g) => g.appId).map((g) => g.appId!)
+      // Details for installed games and for the games of mods that aren't installed.
+      const ids = [...new Set([...result.games.flatMap((g) => (g.appId ? [g.appId] : [])), ...modList.flatMap((m) => (m.game.steamAppId ? [m.game.steamAppId] : []))])]
       void window.moddeck.getDetails(ids).then((d) => setDetails((prev) => ({ ...prev, ...d })))
     } catch (err) {
       setError(err instanceof Error ? err.message : String(err))
@@ -79,11 +101,25 @@ export function LibraryProvider({ children }: { children: ReactNode }): React.JS
     return off
   }, [])
 
-  const entries = useMemo<Entry[]>(
-    () => (scan?.games ?? []).map((game) => ({ game, mod: mods.find((m) => modMatchesGame(m, game)) })),
-    [scan, mods]
+  const entries = useMemo<Entry[]>(() => {
+    const games = scan?.games ?? []
+    const found: Entry[] = games.map((game) => ({ game, mod: mods.find((m) => modMatchesGame(m, game)) }))
+    // Until the first scan is done, every mod would look "not installed".
+    if (!scan) return found
+    // Mods whose game isn't on this PC are listed too (Supported tab), marked as not installed.
+    const missing: Entry[] = []
+    for (const mod of mods) {
+      if (games.some((g) => modMatchesGame(mod, g))) continue
+      const game = notInstalledGame(mod)
+      if (!missing.some((e) => e.game.id === game.id)) missing.push({ game, mod })
+    }
+    return [...found, ...missing]
+  }, [scan, mods])
+  // Installed games first (most recently played on top), then the ones that aren't installed.
+  const supported = useMemo(
+    () => entries.filter((e) => e.mod).sort((a, b) => Number(!!a.game.notInstalled) - Number(!!b.game.notInstalled) || byRecent(a, b)),
+    [entries]
   )
-  const supported = useMemo(() => entries.filter((e) => e.mod).sort(byRecent), [entries])
   const unsupported = useMemo(() => entries.filter((e) => !e.mod).sort(byRecent), [entries])
   const entryById = useCallback((id: string) => entries.find((e) => e.game.id === id), [entries])
 

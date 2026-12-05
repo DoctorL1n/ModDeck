@@ -123,12 +123,21 @@ function AboutCard({ game, details }: { game: Game; details?: GameDetails }): Re
         )}
         <dt>Engine</dt>
         <dd>{game.engine ?? 'Unknown'}</dd>
-        <dt>Installed via</dt>
-        <dd>{SOURCE_LABEL[game.source]}</dd>
-        <dt>Location</dt>
-        <dd className="mono">{game.installDir}</dd>
-        <dt>Size</dt>
-        <dd>{formatBytes(game.sizeOnDisk)}</dd>
+        {game.notInstalled ? (
+          <>
+            <dt>On this PC</dt>
+            <dd>Not installed</dd>
+          </>
+        ) : (
+          <>
+            <dt>Installed via</dt>
+            <dd>{SOURCE_LABEL[game.source]}</dd>
+            <dt>Location</dt>
+            <dd className="mono">{game.installDir}</dd>
+            <dt>Size</dt>
+            <dd>{formatBytes(game.sizeOnDisk)}</dd>
+          </>
+        )}
         {game.lastUpdated && (
           <>
             <dt>Last update</dt>
@@ -222,11 +231,15 @@ function VersionCard({ game, health }: { game: Game; health: Health }): React.JS
       </div>
       <div className="vrow">
         <span className="k">Your game</span>
-        <span className="v mono">
-          build {game.buildId ?? '—'}
-          {health.buildMatches === true && <CheckCircle2 size={14} className="tone-green" />}
-          {health.buildMatches === false && <AlertTriangle size={14} className="tone-amber" />}
-        </span>
+        {game.notInstalled ? (
+          <span className="v">Not installed</span>
+        ) : (
+          <span className="v mono">
+            build {game.buildId ?? '—'}
+            {health.buildMatches === true && <CheckCircle2 size={14} className="tone-green" />}
+            {health.buildMatches === false && <AlertTriangle size={14} className="tone-amber" />}
+          </span>
+        )}
       </div>
     </div>
   )
@@ -347,6 +360,8 @@ export function GamePage({ id }: { id: string }): React.JSX.Element {
   const block = mod ? loadBlock(onlineMod, online.isOwner) : null
   const ownerOnly = !!mod && online.isOwner && !!onlineMod && OWNER_ONLY_STATUSES.includes(onlineMod.status)
   const protectedGame = game.antiCheat.length > 0
+  // A game ModDeck has a mod for, but that isn't on this PC.
+  const missing = !!game.notInstalled
   // Unsupported Steam games can be requested (never anti-cheat games: ModDeck won't mod those).
   const canRequest = !mod && !!game.appId && !protectedGame
   const request = game.appId ? req.byAppId[game.appId] : undefined
@@ -408,9 +423,15 @@ export function GamePage({ id }: { id: string }): React.JSX.Element {
               <span className="mono">build {health.supportedBuild ?? '—'}</span>
             </Stat>
             <Stat k="Your game">
-              <span className="mono">build {game.buildId ?? '—'}</span>
-              {health.buildMatches === true && <CheckCircle2 size={14} className="tone-green" />}
-              {health.buildMatches === false && <AlertTriangle size={14} className="tone-amber" />}
+              {missing ? (
+                'Not installed'
+              ) : (
+                <>
+                  <span className="mono">build {game.buildId ?? '—'}</span>
+                  {health.buildMatches === true && <CheckCircle2 size={14} className="tone-green" />}
+                  {health.buildMatches === false && <AlertTriangle size={14} className="tone-amber" />}
+                </>
+              )}
             </Stat>
             {proc?.running && (
               <Stat k="Game">
@@ -427,10 +448,12 @@ export function GamePage({ id }: { id: string }): React.JSX.Element {
               <ExternalLink size={15} /> Game page
             </button>
           )}
-          <button className="btn btn-icon" title="Open game folder" onClick={() => void window.moddeck.openGameFolder(game.id)}>
-            <FolderOpen size={16} />
-          </button>
-          {mod && (
+          {!missing && (
+            <button className="btn btn-icon" title="Open game folder" onClick={() => void window.moddeck.openGameFolder(game.id)}>
+              <FolderOpen size={16} />
+            </button>
+          )}
+          {mod && !missing && (
             <button className="btn" onClick={() => setReportOpen(true)}>
               <Flag size={15} /> Report a problem
             </button>
@@ -511,6 +534,15 @@ export function GamePage({ id }: { id: string }): React.JSX.Element {
         </motion.div>
 
         <motion.div className="stack" initial={{ opacity: 0, y: 16 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.22 }}>
+          {missing && (
+            <div className="callout blue">
+              <Download size={16} />
+              <span>
+                {game.name} isn't installed on this PC. {game.appId ? 'Get it on Steam' : 'Install it'}, then click Rescan at the bottom of the
+                sidebar to load the mod.
+              </span>
+            </div>
+          )}
           {mod && wrongRenderer(proc) && (
             <div className="callout red">
               <AlertTriangle size={16} />
@@ -532,7 +564,9 @@ export function GamePage({ id }: { id: string }): React.JSX.Element {
             </div>
           ) : (
             health &&
-            health.tone !== 'green' && (
+            health.tone !== 'green' &&
+            // "You can still load it" doesn't apply to a game that isn't installed.
+            !(missing && health.tone === 'gray') && (
               <div className={`callout ${health.tone}`}>
                 <AlertTriangle size={16} />
                 <span>{health.detail}</span>
